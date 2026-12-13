@@ -5,7 +5,8 @@ import { AuthenticationService } from './authentication.service';
 import { AuthenticationController } from './authentication.controller';
 
 @Module({
-  imports: [PrismaModule, SecurityModule],
+  // imports: [PrismaModule, SecurityModule],
+  imports: [],
   providers: [AuthenticationService],
   controllers: [AuthenticationController],
 })
