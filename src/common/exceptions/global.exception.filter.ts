@@ -56,6 +56,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { formatHttpStatusText } from '../utils/http-status.util';
+import { ApiResponse } from '../responses/api.response';
 // NESTJS Name this filter also as :AllExceptionsFilter
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -71,11 +73,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       ? exception.getStatus()
       : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const time = new Date().toISOString();
-    const statusText = (HttpStatus[status] || 'UNKNOWN_ERROR')
-      .toLowerCase()
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, (char) => char.toUpperCase());
+    const statusText = formatHttpStatusText(status);;
 
     let message = 'Internal server error';
 
@@ -94,13 +92,14 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       );
     }
 
-    response.status(status).json({
-      time,
-      statusCode: status,
-      status: statusText,
-      path: request.url,
+    const errorResponse = new ApiResponse<null>(
+      status,
+      statusText,
+      request.url,
       message,
-      data: null,
-    });
+      null,
+    );
+
+    response.status(status).json(errorResponse);
   }
 }
