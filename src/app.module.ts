@@ -7,12 +7,14 @@ import { PrismaModule } from './db/prisma.module';
 import { GlobalExceptionFilter } from './common/exceptions/global.exception.filter';
 import { SecurityModule } from './common/security/security.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { AuthenticationModule } from './modules/authentication/authentication.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     SecurityModule,
+    AuthenticationModule,
   ],
   controllers: [AppController],
   providers: [

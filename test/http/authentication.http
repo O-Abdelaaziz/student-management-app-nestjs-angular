@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:3000/api/v1
+@testEmail = student.rest-client@example.com
+@testPassword = ChangeMe123!
+
+### Register a new student (201)
+# Change @testEmail to an unused address before registering again.
+POST {{baseUrl}}/authentication/register
+Content-Type: application/json
+
+{
+  "firstName": "Rest",
+  "lastName": "Client",
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### Register the same email again (409 Conflict)
+# Run after the successful registration above.
+POST {{baseUrl}}/authentication/register
+Content-Type: application/json
+
+{
+  "firstName": "Rest",
+  "lastName": "Client",
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### Log in with the registered credentials (200)
+POST {{baseUrl}}/authentication/login
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### Log in with an incorrect password (401 Unauthorized)
+POST {{baseUrl}}/authentication/login
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "WrongPassword123!"
+}
+
+### Register with an invalid email (400 Bad Request)
+POST {{baseUrl}}/authentication/register
+Content-Type: application/json
+
+{
+  "firstName": "Rest",
+  "lastName": "Client",
+  "email": "not-an-email",
+  "password": "{{testPassword}}"
+}
+
+### Log in with an invalid email (400 Bad Request)
+POST {{baseUrl}}/authentication/login
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "{{testPassword}}"
+}
