@@ -12,6 +12,12 @@ import { ConfigService } from '@nestjs/config';
         secret: configService.getOrThrow<string>('SECRET_JWT_KEY'),
         signOptions: {
           expiresIn: '15m',
+          issuer: configService.get<string>('JWT_ISSUER', 'my-app-api'),
+          audience: configService.get<string>('JWT_AUDIENCE', 'my-app-client'),
+        },
+        verifyOptions: {
+          issuer: configService.get<string>('JWT_ISSUER', 'my-app-api'),
+          audience: configService.get<string>('JWT_AUDIENCE', 'my-app-client'),
         },
       }),
     }),

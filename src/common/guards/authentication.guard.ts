@@ -7,11 +7,23 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
-import { Observable } from 'rxjs';
 import { SecurityService } from '../security/security.service';
 import { PrismaService } from '../../db/prisma.service';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { JwtPayload } from '../security/interfaces/jwt-payload.interface';
+import { UserRole } from '../../generated/prisma/enums';
+import { ROLES_KEY } from '../decorators/roles.decorator';
+import { AuthenticatedRequest } from '../security/interfaces/authenticated-request.interface';
+
+// export interface AuthenticatedUser {
+//   id: string;
+//   email: string;
+//   role: UserRole;
+//   isActive: boolean;
+// }
+
+// export interface AuthenticatedRequest extends Request {
+//   user: AuthenticatedUser;
+// }
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate {
@@ -31,7 +43,7 @@ export class AuthenticationGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = this.extractTokenFromHeader(request);
 
     if (!token) {
@@ -60,7 +72,18 @@ export class AuthenticationGuard implements CanActivate {
       );
     }
 
-    request['user'] = user;
+    const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
+      ROLES_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (requiredRoles && !requiredRoles.includes(user.role)) {
+      throw new ForbiddenException(
+        'You do not have permission to perform this action',
+      );
+    }
+
+    request.user = user;
     return true;
   }
 
