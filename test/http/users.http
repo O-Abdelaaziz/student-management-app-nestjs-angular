@@ -1,0 +1,102 @@
+@baseUrl = http://localhost:3000/api/v1
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjbXhsd2dhOHYwMDAwYW92eDJ2azIyYTcxIiwiZW1haWwiOiJzdHVkZW50LnJlc3QtY2xpZW50QGV4YW1wbGUuY29tIiwicm9sZSI6IlNUVURFTlQiLCJpYXQiOjE3OTcyNjA1NzAsImV4cCI6MTc5NzI2MTQ3MCwiYXVkIjoibXktYXBwLWNsaWVudCIsImlzcyI6Im15LWFwcC1hcGkifQ.kEyQ_OdLPUpOneC15ir-22IEsUsKqROb1ushDC8reGE
+@adminToken = replace-with-an-admin-access-token
+@currentPassword = ChangeMe123!
+@newPassword = ChangeMe456!
+
+### Get the authenticated user's profile (200)
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+
+### Get the profile without a token (401 Unauthorized)
+GET {{baseUrl}}/users/me
+
+### Update the authenticated user's profile (200)
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Rest",
+  "lastName": "Client",
+  "phoneNumber": "555-0101",
+  "bio": "Updated using the REST Client"
+}
+
+### Reject an invalid profile field type (400 Bad Request)
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "firstName": 123
+}
+
+### Reject an unknown profile field (400 Bad Request)
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+### Change password with the wrong current password (401 Unauthorized)
+PATCH {{baseUrl}}/users/me/password
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "WrongPassword123!",
+  "newPassword": "{{newPassword}}"
+}
+
+### Reject a new password that is too short (400 Bad Request)
+PATCH {{baseUrl}}/users/me/password
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{currentPassword}}",
+  "newPassword": "ab"
+}
+
+### Reject changing to the same password (400 Bad Request)
+PATCH {{baseUrl}}/users/me/password
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{currentPassword}}",
+  "newPassword": "{{currentPassword}}"
+}
+
+### Change password successfully (200)
+# Run after the negative password tests. This changes the account password.
+PATCH {{baseUrl}}/users/me/password
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{currentPassword}}",
+  "newPassword": "{{newPassword}}"
+}
+
+### List users without a token (401 Unauthorized)
+GET {{baseUrl}}/users
+
+### Forbid a non-admin user from listing users (403 Forbidden)
+GET {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+
+### List all users as an administrator (200)
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### Filter users by role as an administrator (200)
+GET {{baseUrl}}/users?role=student
+Authorization: Bearer {{adminToken}}
+
+### Reject an invalid role as an administrator (400 Bad Request)
+GET {{baseUrl}}/users?role=not-a-role
+Authorization: Bearer {{adminToken}}

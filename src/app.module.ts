@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -8,6 +8,8 @@ import { GlobalExceptionFilter } from './common/exceptions/global.exception.filt
 import { SecurityModule } from './common/security/security.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { AuthenticationModule } from './modules/authentication/authentication.module';
+import { UsersModule } from './modules/users/users.module';
+import { AuthenticationGuard } from './common/guards/authentication.guard';
 
 @Module({
   imports: [
@@ -15,10 +17,15 @@ import { AuthenticationModule } from './modules/authentication/authentication.mo
     PrismaModule,
     SecurityModule,
     AuthenticationModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      provide: APP_GUARD,
+      useClass: AuthenticationGuard,
+    },
     {
       provide: APP_FILTER,
       useClass: GlobalExceptionFilter,
