@@ -1,0 +1,172 @@
+@baseUrl = http://localhost:3000/api/v1
+@teacherToken = replace-with-a-teacher-access-token
+@studentToken = replace-with-a-student-access-token
+@adminToken = replace-with-an-admin-access-token
+@studentId = replace-with-a-student-in-the-teachers-classroom-cuid
+@otherStudentId = replace-with-a-student-outside-the-teachers-classroom-cuid
+@academicYear = 2026-2027
+@term = FIRST_TERM
+
+### Get the authenticated student's academic results (200 OK)
+GET {{baseUrl}}/academics/me
+Authorization: Bearer {{studentToken}}
+
+### Reject getting results without a token (401 Unauthorized)
+GET {{baseUrl}}/academics/me
+
+### Forbid a teacher from getting student results (403 Forbidden)
+GET {{baseUrl}}/academics/me
+Authorization: Bearer {{teacherToken}}
+
+### Submit academic results for a student in the teacher's classroom (200 OK)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A",
+    "English": "B"
+  }
+}
+
+### Upsert results for the same student, term, and year (200 OK)
+# Run after the successful submission above; this updates the existing result.
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A+",
+    "English": "B"
+  }
+}
+
+### Reject submitting results without a token (401 Unauthorized)
+POST {{baseUrl}}/academics/results
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Forbid a student from submitting results (403 Forbidden)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Forbid an administrator from submitting results (403 Forbidden)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Reject results for a student outside the teacher's classroom (403 Forbidden)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{otherStudentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Reject a student ID with the wrong type (400 Bad Request)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": 123,
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Reject an unsupported grade term (400 Bad Request)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "1st Term",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Reject grades that are not an object (400 Bad Request)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": ["A", "B"]
+}
+
+### Reject a missing academic year (400 Bad Request)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "term": "{{term}}",
+  "grades": {
+    "Math": "A"
+  }
+}
+
+### Reject a nonexistent student (404 Not Found)
+POST {{baseUrl}}/academics/results
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "studentId": "replace-with-a-nonexistent-user-cuid",
+  "term": "{{term}}",
+  "academicYear": "{{academicYear}}",
+  "grades": {
+    "Math": "A"
+  }
+}

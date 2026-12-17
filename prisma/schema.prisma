@@ -41,7 +41,7 @@ model User {
   // Relationships Many-to-One with Classroom
   classroom         Classroom?       @relation("StudentClassroom", fields: [classroomId], references: [id], onDelete: SetNull)
   // Relationships One-to-One with Classroom (for teachers)
-  managedClassrooms Classroom? @relation("TeacherClassroom")
+  managedClassrooms Classroom?       @relation("TeacherClassroom")
   // Relationships One-to-Many with AcademicResult
   results           AcademicResult[]
   createdAt         DateTime         @default(now()) @map("created_at")
@@ -75,5 +75,6 @@ model AcademicResult {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
+  @@unique([studentId, term, academicYear])
   @@map("academic_results")
 }

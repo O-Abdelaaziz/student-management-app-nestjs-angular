@@ -11,6 +11,7 @@ import { AuthenticationModule } from './modules/authentication/authentication.mo
 import { UsersModule } from './modules/users/users.module';
 import { AuthenticationGuard } from './common/guards/authentication.guard';
 import { ClassroomsModule } from './modules/classrooms/classrooms.module';
+import { AcademicsModule } from './modules/academics/academics.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ClassroomsModule } from './modules/classrooms/classrooms.module';
     AuthenticationModule,
     UsersModule,
     ClassroomsModule,
+    AcademicsModule,
   ],
   controllers: [AppController],
   providers: [
