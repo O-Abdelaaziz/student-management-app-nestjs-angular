@@ -1,0 +1,218 @@
+@baseUrl = http://localhost:3000/api/v1
+@adminToken = replace-with-an-admin-access-token
+@teacherToken = replace-with-a-teacher-access-token
+@studentToken = replace-with-a-student-access-token
+@classroomId = replace-with-a-classroom-cuid
+@otherClassroomId = replace-with-another-classroom-cuid
+@teacherId = replace-with-a-teacher-cuid
+@studentId = replace-with-a-student-cuid
+
+### List classrooms (200; an empty list is still a successful response)
+GET {{baseUrl}}/classrooms
+Authorization: Bearer {{studentToken}}
+
+### Reject listing classrooms without a token (401 Unauthorized)
+GET {{baseUrl}}/classrooms
+
+### Create a classroom (201 Created)
+POST {{baseUrl}}/classrooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "REST Client Classroom"
+}
+
+### Reject creating a classroom as a non-admin (403 Forbidden)
+POST {{baseUrl}}/classrooms
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "name": "Unauthorized Classroom"
+}
+
+### Reject creating a classroom with a duplicate name (409 Conflict)
+# Run after the successful create request above.
+POST {{baseUrl}}/classrooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "REST Client Classroom"
+}
+
+### Reject creating a classroom with an invalid name (400 Bad Request)
+POST {{baseUrl}}/classrooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": 123
+}
+
+### Update a classroom (200 OK)
+# Set @classroomId to the ID of an existing classroom.
+PUT {{baseUrl}}/classrooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "id": "{{classroomId}}",
+  "name": "REST Client Classroom Updated"
+}
+
+### Reject updating a classroom that does not exist (404 Not Found)
+PUT {{baseUrl}}/classrooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "id": "replace-with-a-nonexistent-cuid",
+  "name": "Missing Classroom"
+}
+
+### Reject updating to a classroom name already in use (409 Conflict)
+PUT {{baseUrl}}/classrooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "id": "{{classroomId}}",
+  "name": "replace-with-another-classroom-name"
+}
+
+### Assign a teacher to a classroom (200 OK)
+# The classroom must not already have a different teacher assigned.
+POST {{baseUrl}}/classrooms/assign-teacher
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "teacherId": "{{teacherId}}"
+}
+
+### Reject teacher assignment by a non-admin (403 Forbidden)
+POST {{baseUrl}}/classrooms/assign-teacher
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "teacherId": "{{teacherId}}"
+}
+
+### Reject assigning a nonexistent teacher (404 Not Found)
+POST {{baseUrl}}/classrooms/assign-teacher
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "teacherId": "replace-with-a-nonexistent-user-cuid"
+}
+
+### Reject assigning a user who is not a teacher (400 Bad Request)
+POST {{baseUrl}}/classrooms/assign-teacher
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "teacherId": "{{studentId}}"
+}
+
+### Reject assigning a teacher to a nonexistent classroom (404 Not Found)
+POST {{baseUrl}}/classrooms/assign-teacher
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "replace-with-a-nonexistent-classroom-cuid",
+  "teacherId": "{{teacherId}}"
+}
+
+### Reject replacing a classroom's existing teacher (409 Conflict)
+# Use a classroom assigned to a teacher other than @teacherId.
+POST {{baseUrl}}/classrooms/assign-teacher
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{otherClassroomId}}",
+  "teacherId": "{{teacherId}}"
+}
+
+### Assign a student to a classroom (200 OK)
+POST {{baseUrl}}/classrooms/assign-student
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "userId": "{{studentId}}"
+}
+
+### Reject student assignment by a non-admin (403 Forbidden)
+POST {{baseUrl}}/classrooms/assign-student
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "userId": "{{studentId}}"
+}
+
+### Reject assigning a nonexistent student (404 Not Found)
+POST {{baseUrl}}/classrooms/assign-student
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "userId": "replace-with-a-nonexistent-user-cuid"
+}
+
+### Reject assigning a user who is not a student (400 Bad Request)
+POST {{baseUrl}}/classrooms/assign-student
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "{{classroomId}}",
+  "userId": "{{teacherId}}"
+}
+
+### Reject assigning a student to a nonexistent classroom (404 Not Found)
+POST {{baseUrl}}/classrooms/assign-student
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "classroomId": "replace-with-a-nonexistent-classroom-cuid",
+  "userId": "{{studentId}}"
+}
+
+### Get the authenticated teacher's students (200 OK)
+GET {{baseUrl}}/classrooms/my-students
+Authorization: Bearer {{teacherToken}}
+
+### Reject getting teacher students without a token (401 Unauthorized)
+GET {{baseUrl}}/classrooms/my-students
+
+### Forbid a student from getting teacher students (403 Forbidden)
+GET {{baseUrl}}/classrooms/my-students
+Authorization: Bearer {{studentToken}}
+
+### Get the authenticated student's classmates (200 OK)
+# The student must be enrolled in a classroom.
+GET {{baseUrl}}/classrooms/my-classmates
+Authorization: Bearer {{studentToken}}
+
+### Reject getting classmates without a token (401 Unauthorized)
+GET {{baseUrl}}/classrooms/my-classmates
+
+### Forbid a teacher from getting student classmates (403 Forbidden)
+GET {{baseUrl}}/classrooms/my-classmates
+Authorization: Bearer {{teacherToken}}

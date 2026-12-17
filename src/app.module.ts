@@ -10,6 +10,7 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { AuthenticationModule } from './modules/authentication/authentication.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthenticationGuard } from './common/guards/authentication.guard';
+import { ClassroomsModule } from './modules/classrooms/classrooms.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AuthenticationGuard } from './common/guards/authentication.guard';
     SecurityModule,
     AuthenticationModule,
     UsersModule,
+    ClassroomsModule,
   ],
   controllers: [AppController],
   providers: [

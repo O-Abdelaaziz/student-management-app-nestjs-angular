@@ -1,7 +1,7 @@
 import { UserRole } from '../../../generated/prisma/enums';
 
 export class UserResponse {
-  id: number;
+  id: string;
   email: string;
   role: UserRole;
   isActive: boolean;
@@ -9,5 +9,5 @@ export class UserResponse {
   lastName?: string | null;
   phoneNumber?: string | null;
   bio?: string | null;
-  classroomId?: number | null;
+  classroomId?: string | null;
 }
