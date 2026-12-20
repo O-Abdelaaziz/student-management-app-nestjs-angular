@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { applyEach, disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { AcademicTerm } from '../../../shared/payload/responses/academic-result-response';
 import { UserResponse } from '../../../shared/payload/responses/user-response';
@@ -29,6 +29,7 @@ interface CreateReportFormModel {
 export class CreateReportComponent implements OnInit {
   private readonly _academicService = inject(AcademicService);
   private readonly _classroomService = inject(ClassroomService);
+  private readonly _router = inject(Router);
 
   private readonly _formModel = signal<CreateReportFormModel>({
     studentId: '',
@@ -110,6 +111,7 @@ export class CreateReportComponent implements OnInit {
             }
 
             this.successMessage.set('The report card was published successfully.');
+            await this._router.navigateByUrl('/teacher/dashboard');
             return;
           } finally {
             this.isSubmitting.set(false);

@@ -1,0 +1,410 @@
+<main class="profile-page" aria-label="User profile">
+  @if (isLoading() && !profile()) {
+    <section class="state-panel" role="status" aria-live="polite">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Loading your profile…</p>
+    </section>
+  } @else if (!profile()) {
+    <section class="state-panel error-panel" role="alert">
+      <h1 id="page-title">Profile unavailable</h1>
+      <p>{{ loadError() }}</p>
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="isLoading()"
+        (click)="loadProfile()"
+      >
+        Try again
+      </button>
+    </section>
+  } @else if (profile(); as userProfile) {
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">Account management</span>
+        <h1 id="page-title">Your profile</h1>
+        <p>Manage your personal information and account security.</p>
+      </div>
+      <a class="dashboard-link" [routerLink]="dashboardRoute(userProfile.role)">
+        Back to {{ roleLabel(userProfile.role) }} dashboard
+      </a>
+    </header>
+
+    @if (loadError()) {
+      <div class="load-error" role="alert">
+        <p>{{ loadError() }} Showing your last loaded profile.</p>
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="isLoading()"
+          (click)="loadProfile()"
+        >
+          Retry
+        </button>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <p class="updating-label" role="status">Refreshing profile…</p>
+    }
+
+    <section class="profile-card" aria-label="Profile settings">
+      <div class="account-summary">
+        <span class="avatar" aria-hidden="true">
+          {{ avatarInitial(userProfile) }}
+        </span>
+        <div>
+          <h2>{{ displayName(userProfile) }}</h2>
+          <p>{{ userProfile.email }} · {{ roleLabel(userProfile.role) }}</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="group" aria-label="Profile sections">
+        <button
+          class="tab-button"
+          type="button"
+          [class.active]="activeTab() === 'profile'"
+          [attr.aria-pressed]="activeTab() === 'profile'"
+          [disabled]="isSubmitting()"
+          (click)="setActiveTab('profile')"
+        >
+          Personal details
+        </button>
+        <button
+          class="tab-button"
+          type="button"
+          [class.active]="activeTab() === 'security'"
+          [attr.aria-pressed]="activeTab() === 'security'"
+          [disabled]="isSubmitting()"
+          (click)="setActiveTab('security')"
+        >
+          Password & security
+        </button>
+      </div>
+
+      <section class="form-panel" aria-live="polite">
+        @if (successMessage()) {
+          <p class="success-message" role="status">{{ successMessage() }}</p>
+        }
+
+        @if (activeTab() === 'profile') {
+          @if (!successMessage() && profileForm().errors().length > 0) {
+            <div class="form-errors" role="alert">
+              @for (error of profileForm().errors(); track $index) {
+                <p>{{ error.message }}</p>
+              }
+            </div>
+          }
+
+          <form
+            class="form"
+            [formRoot]="profileForm"
+            (input)="clearSuccessMessage()"
+            (change)="clearSuccessMessage()"
+          >
+            <div class="form-grid">
+              <div class="field">
+                <label for="profile-email">Email address</label>
+                <input
+                  id="profile-email"
+                  class="read-only"
+                  type="email"
+                  autocomplete="email"
+                  [value]="userProfile.email"
+                  readonly
+                  aria-describedby="email-hint"
+                />
+                <p id="email-hint" class="field-hint">
+                  Contact an administrator to change your email.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="profile-role">Account role</label>
+                <input
+                  id="profile-role"
+                  class="read-only"
+                  type="text"
+                  [value]="roleLabel(userProfile.role)"
+                  readonly
+                />
+                <p id="email-hint" class="field-hint">
+                  Contact an administrator to change your role.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="first-name">First name <span>(optional)</span></label>
+                <input
+                  id="first-name"
+                  type="text"
+                  autocomplete="given-name"
+                  placeholder="First name"
+                  [formField]="profileForm.firstName"
+                  [attr.aria-invalid]="
+                    !successMessage() &&
+                    profileForm.firstName().touched() &&
+                    profileForm.firstName().invalid()
+                      ? 'true'
+                      : null
+                  "
+                  [attr.aria-describedby]="
+                    !successMessage() &&
+                    profileForm.firstName().touched() &&
+                    profileForm.firstName().invalid()
+                      ? 'first-name-errors'
+                      : null
+                  "
+                />
+                @if (
+                  !successMessage() &&
+                  profileForm.firstName().touched() &&
+                  profileForm.firstName().invalid()
+                ) {
+                  <ul id="first-name-errors" class="field-errors">
+                    @for (error of profileForm.firstName().errors(); track error.kind) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="field">
+                <label for="last-name">Last name <span>(optional)</span></label>
+                <input
+                  id="last-name"
+                  type="text"
+                  autocomplete="family-name"
+                  placeholder="Last name"
+                  [formField]="profileForm.lastName"
+                  [attr.aria-invalid]="
+                    !successMessage() &&
+                    profileForm.lastName().touched() &&
+                    profileForm.lastName().invalid()
+                      ? 'true'
+                      : null
+                  "
+                  [attr.aria-describedby]="
+                    !successMessage() &&
+                    profileForm.lastName().touched() &&
+                    profileForm.lastName().invalid()
+                      ? 'last-name-errors'
+                      : null
+                  "
+                />
+                @if (
+                  !successMessage() &&
+                  profileForm.lastName().touched() &&
+                  profileForm.lastName().invalid()
+                ) {
+                  <ul id="last-name-errors" class="field-errors">
+                    @for (error of profileForm.lastName().errors(); track error.kind) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="field">
+                <label for="phone-number">Phone number <span>(optional)</span></label>
+                <input
+                  id="phone-number"
+                  type="tel"
+                  autocomplete="tel"
+                  placeholder="+1 555 0100"
+                  [formField]="profileForm.phoneNumber"
+                  [attr.aria-invalid]="
+                    !successMessage() &&
+                    profileForm.phoneNumber().touched() &&
+                    profileForm.phoneNumber().invalid()
+                      ? 'true'
+                      : null
+                  "
+                  [attr.aria-describedby]="
+                    !successMessage() &&
+                    profileForm.phoneNumber().touched() &&
+                    profileForm.phoneNumber().invalid()
+                      ? 'phone-errors'
+                      : 'phone-hint'
+                  "
+                />
+                <p id="phone-hint" class="field-hint">Up to 20 characters.</p>
+                @if (
+                  !successMessage() &&
+                  profileForm.phoneNumber().touched() &&
+                  profileForm.phoneNumber().invalid()
+                ) {
+                  <ul id="phone-errors" class="field-errors">
+                    @for (error of profileForm.phoneNumber().errors(); track error.kind) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bio">About you <span>(optional)</span></label>
+              <textarea
+                id="bio"
+                rows="5"
+                placeholder="Share a little about yourself."
+                [formField]="profileForm.bio"
+              ></textarea>
+            </div>
+
+            <button
+              class="submit-button"
+              type="submit"
+              [disabled]="isSubmitting()"
+              [attr.aria-busy]="profileForm().submitting()"
+            >
+              @if (profileForm().submitting()) {
+                Saving profile…
+              } @else {
+                Save profile
+              }
+            </button>
+          </form>
+        } @else {
+          @if (!successMessage() && passwordForm().errors().length > 0) {
+            <div class="form-errors" role="alert">
+              @for (error of passwordForm().errors(); track $index) {
+                <p>{{ error.message }}</p>
+              }
+            </div>
+          }
+
+          <form
+            class="form"
+            [formRoot]="passwordForm"
+            (input)="clearSuccessMessage()"
+            (change)="clearSuccessMessage()"
+          >
+            <div class="field">
+              <label for="current-password">Current password</label>
+              <input
+                id="current-password"
+                type="password"
+                autocomplete="current-password"
+                [formField]="passwordForm.currentPassword"
+                [attr.aria-invalid]="
+                  !successMessage() &&
+                  passwordForm.currentPassword().touched() &&
+                  passwordForm.currentPassword().invalid()
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  !successMessage() &&
+                  passwordForm.currentPassword().touched() &&
+                  passwordForm.currentPassword().invalid()
+                    ? 'current-password-errors'
+                    : null
+                "
+              />
+              @if (
+                !successMessage() &&
+                passwordForm.currentPassword().touched() &&
+                passwordForm.currentPassword().invalid()
+              ) {
+                <ul id="current-password-errors" class="field-errors">
+                  @for (error of passwordForm.currentPassword().errors(); track error.kind) {
+                    <li>{{ error.message }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="new-password">New password</label>
+                <input
+                  id="new-password"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="At least 12 characters"
+                  [formField]="passwordForm.newPassword"
+                  [attr.aria-invalid]="
+                    !successMessage() &&
+                    passwordForm.newPassword().touched() &&
+                    passwordForm.newPassword().invalid()
+                      ? 'true'
+                      : null
+                  "
+                  [attr.aria-describedby]="
+                    !successMessage() &&
+                    passwordForm.newPassword().touched() &&
+                    passwordForm.newPassword().invalid()
+                      ? 'new-password-errors'
+                      : 'password-hint'
+                  "
+                />
+                <p id="password-hint" class="field-hint">Use at least 12 characters.</p>
+                @if (
+                  !successMessage() &&
+                  passwordForm.newPassword().touched() &&
+                  passwordForm.newPassword().invalid()
+                ) {
+                  <ul id="new-password-errors" class="field-errors">
+                    @for (error of passwordForm.newPassword().errors(); track error.kind) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="field">
+                <label for="confirm-password">Confirm new password</label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  autocomplete="new-password"
+                  [formField]="passwordForm.confirmPassword"
+                  [attr.aria-invalid]="
+                    !successMessage() &&
+                    passwordForm.confirmPassword().touched() &&
+                    passwordForm.confirmPassword().invalid()
+                      ? 'true'
+                      : null
+                  "
+                  [attr.aria-describedby]="
+                    !successMessage() &&
+                    passwordForm.confirmPassword().touched() &&
+                    passwordForm.confirmPassword().invalid()
+                      ? 'confirm-password-errors'
+                      : null
+                  "
+                />
+                <p id="password-hint" class="field-hint">Both password fields must match.</p>
+                @if (
+                  !successMessage() &&
+                  passwordForm.confirmPassword().touched() &&
+                  passwordForm.confirmPassword().invalid()
+                ) {
+                  <ul id="confirm-password-errors" class="field-errors">
+                    @for (error of passwordForm.confirmPassword().errors(); track error.kind) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+
+            <button
+              class="submit-button"
+              type="submit"
+              [disabled]="isSubmitting()"
+              [attr.aria-busy]="passwordForm().submitting()"
+            >
+              @if (passwordForm().submitting()) {
+                Updating password…
+              } @else {
+                Update password
+              }
+            </button>
+          </form>
+        }
+      </section>
+    </section>
+  }
+</main>

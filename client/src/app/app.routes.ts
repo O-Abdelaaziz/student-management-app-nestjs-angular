@@ -37,6 +37,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'profile',
+    canActivate: [authenticationGuard],
+    loadComponent: () =>
+      import('./features/profile/profile.component').then((module) => module.ProfileComponent),
+  },
+  {
     path: 'about',
     loadComponent: () =>
       import('./features/about/about.component').then((module) => module.AboutComponent),
