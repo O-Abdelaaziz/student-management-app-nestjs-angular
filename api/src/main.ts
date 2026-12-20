@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import 'dotenv/config';
 import { ALLOWED_ORIGINS } from './common/constants/allowed.origins.constant';
@@ -20,10 +21,25 @@ async function bootstrap() {
       transform: true,
     }),
   );
-
   // app.useGlobalFilters(new GlobalExceptionFilter())
 
   app.setGlobalPrefix('api/v1');
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Student Management API Documentation')
+    .setDescription('API documentation')
+    .setVersion('1.0')
+    // Include this if your API uses Bearer/JWT authentication:
+    .addBearerAuth()
+    .build();
+
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, swaggerDocument, {
+    useGlobalPrefix: true,
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }
