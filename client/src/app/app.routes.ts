@@ -65,6 +65,33 @@ export const routes: Routes = [
       import('./features/student/report/report.component').then((module) => module.ReportComponent),
   },
   {
+    path: 'teacher/dashboard',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['TEACHER'] },
+    loadComponent: () =>
+      import('./features/teacher/dashboard/dashboard.component').then(
+        (module) => module.DashboardComponent,
+      ),
+  },
+  {
+    path: 'teacher/create-report',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['TEACHER'] },
+    loadComponent: () =>
+      import('./features/teacher/create-report/create-report.component').then(
+        (module) => module.CreateReportComponent,
+      ),
+  },
+  {
+    path: 'teacher/my-students',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['TEACHER'] },
+    loadComponent: () =>
+      import('./features/teacher/my-students/my-students.component').then(
+        (module) => module.MyStudentsComponent,
+      ),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./features/not-found/not-found.component').then((module) => module.NotFoundComponent),

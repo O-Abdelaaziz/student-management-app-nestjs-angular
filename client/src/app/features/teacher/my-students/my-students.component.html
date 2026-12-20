@@ -1,0 +1,100 @@
+<main class="students-page" aria-labelledby="students-title">
+  <header class="page-header">
+    <div>
+      <a class="back-link" routerLink="/teacher/dashboard">← Dashboard</a>
+      <span class="eyebrow">Teacher workspace</span>
+      <h1 id="students-title">My students</h1>
+      <p>Browse the students currently assigned to your classroom.</p>
+    </div>
+  </header>
+
+  <section class="roster-section" aria-labelledby="roster-title">
+    <header class="section-header">
+      <div>
+        <h2 id="roster-title">Classroom roster</h2>
+        @if (!isLoading() && !errorMessage()) {
+          <p>
+            {{ students().length }}
+            {{ students().length === 1 ? 'student' : 'students' }} assigned
+          </p>
+        }
+      </div>
+      <button
+        class="refresh-button"
+        type="button"
+        [disabled]="isLoading()"
+        [attr.aria-busy]="isLoading()"
+        (click)="loadStudents()"
+      >
+        @if (isLoading()) {
+          Loading…
+        } @else {
+          Refresh roster
+        }
+      </button>
+    </header>
+
+    @if (isLoading()) {
+      <div class="state-panel" role="status" aria-live="polite">
+        <span class="loader" aria-hidden="true"></span>
+        <p>Loading your student roster…</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-panel error-panel" role="alert">
+        <h3>Roster could not be loaded</h3>
+        <p>{{ errorMessage() }}</p>
+        <button class="retry-button" type="button" (click)="loadStudents()">Try again</button>
+      </div>
+    } @else if (students().length === 0) {
+      <div class="state-panel">
+        <span class="empty-icon" aria-hidden="true">◎</span>
+        <h3>No students assigned yet</h3>
+        <p>Students will appear here when they are assigned to your classroom.</p>
+      </div>
+    } @else {
+      <div class="roster-toolbar">
+        <label for="student-search">Search by name, email, or phone</label>
+        <input
+          id="student-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search students"
+          [value]="searchTerm()"
+          (input)="updateSearchTerm($event)"
+        />
+        <p class="result-count" aria-live="polite">
+          Showing {{ filteredStudents().length }} of {{ students().length }}
+          {{ students().length === 1 ? 'student' : 'students' }}
+        </p>
+      </div>
+
+      @if (filteredStudents().length === 0) {
+        <div class="state-panel no-results">
+          <h3>No matching students</h3>
+          <p>Try a different name, email address, or phone number.</p>
+        </div>
+      } @else {
+        <ul class="student-grid" aria-label="Assigned students">
+          @for (student of filteredStudents(); track student.id) {
+            <li class="student-card">
+              <span class="avatar" aria-hidden="true">
+                {{ initials(student) }}
+              </span>
+              <div class="student-details">
+                <h3>{{ displayName(student) }}</h3>
+                <a class="student-contact" [href]="'mailto:' + student.email">
+                  {{ student.email }}
+                </a>
+                @if (student.phoneNumber) {
+                  <a class="student-contact" [href]="'tel:' + student.phoneNumber">
+                    {{ student.phoneNumber }}
+                  </a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</main>

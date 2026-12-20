@@ -1,0 +1,296 @@
+:host {
+  display: block;
+}
+
+.dashboard-page {
+  width: min(100% - 2rem, 70rem);
+  min-height: 60vh;
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.welcome-panel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border-radius: 1.25rem;
+  background: linear-gradient(130deg, #064e3b, #047857 70%, #059669);
+  color: #fff;
+}
+
+.eyebrow,
+.section-kicker {
+  margin: 0;
+  color: #a7f3d0;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.welcome-panel h1 {
+  margin: 0.75rem 0 0.65rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.welcome-panel p:not(.eyebrow) {
+  margin: 0;
+  color: #d1fae5;
+  line-height: 1.6;
+}
+
+.welcome-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.roster-link,
+.create-report-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border-radius: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.roster-link {
+  background: #fff;
+  color: #065f46;
+}
+
+.create-report-link {
+  border: 1px solid rgb(255 255 255 / 55%);
+  color: #fff;
+}
+
+.roster-link:focus-visible,
+.create-report-link:focus-visible,
+.refresh-button:focus-visible,
+.retry-button:focus-visible,
+.student-email:focus-visible {
+  outline: 3px solid #34d399;
+  outline-offset: 3px;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-kicker {
+  margin-bottom: 0.3rem;
+  color: #047857;
+  font-size: 0.7rem;
+}
+
+.section-header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
+  font-weight: 800;
+}
+
+.section-description {
+  margin: 0.45rem 0 0;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.student-count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.refresh-button {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #065f46;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 5%);
+}
+
+.avatar {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  font-weight: 800;
+}
+
+.student-details {
+  min-width: 0;
+}
+
+.student-details h3 {
+  overflow-wrap: anywhere;
+  margin: 0 0 0.3rem;
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.student-email {
+  overflow-wrap: anywhere;
+  color: #475569;
+  font-size: 0.9rem;
+  text-underline-offset: 0.2em;
+}
+
+.student-email:hover {
+  color: #047857;
+}
+
+.message-panel {
+  display: flex;
+  min-height: 13rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 1rem;
+  background: #fff;
+  text-align: center;
+}
+
+.message-panel h3,
+.message-panel p {
+  margin: 0;
+}
+
+.message-panel h3 {
+  color: #0f172a;
+  font-size: 1.15rem;
+}
+
+.message-panel p {
+  max-width: 32rem;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.error-panel {
+  border-color: #fecaca;
+}
+
+.retry-button {
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #047857;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.loader {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #d1fae5;
+  border-top-color: #047857;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome-panel,
+  .section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .roster-link {
+    width: 100%;
+  }
+
+  .welcome-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+}

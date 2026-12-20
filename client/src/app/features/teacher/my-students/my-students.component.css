@@ -1,0 +1,267 @@
+.students-page {
+  width: min(100% - 2rem, 70rem);
+  min-height: 60vh;
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.back-link {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  color: #047857;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 0.9rem 0 0.55rem;
+  color: #064e3b;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.page-header p,
+.section-header p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.roster-section {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(15 23 42 / 5%);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-header h2 {
+  margin: 0 0 0.25rem;
+  color: #0f172a;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.refresh-button,
+.retry-button {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 0.6rem;
+  background: #ecfdf5;
+  color: #065f46;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.roster-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.roster-toolbar label {
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.roster-toolbar input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  color: #0f172a;
+  font: inherit;
+}
+
+.roster-toolbar input:focus {
+  border-color: #059669;
+  outline: 3px solid rgb(52 211 153 / 25%);
+}
+
+.result-count {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+}
+
+.avatar {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  font-weight: 800;
+}
+
+.student-details {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.student-details h3 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.student-contact {
+  overflow-wrap: anywhere;
+  color: #475569;
+  font-size: 0.88rem;
+  text-underline-offset: 0.2em;
+}
+
+.student-contact:hover,
+.back-link:hover {
+  color: #047857;
+}
+
+.back-link:focus-visible,
+.refresh-button:focus-visible,
+.retry-button:focus-visible,
+.student-contact:focus-visible {
+  outline: 3px solid #34d399;
+  outline-offset: 3px;
+}
+
+.state-panel {
+  display: flex;
+  min-height: 13rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.85rem;
+  text-align: center;
+}
+
+.state-panel h3,
+.state-panel p {
+  margin: 0;
+}
+
+.state-panel h3 {
+  color: #0f172a;
+  font-size: 1.1rem;
+}
+
+.state-panel p {
+  max-width: 32rem;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.error-panel {
+  border-color: #fecaca;
+}
+
+.empty-icon {
+  color: #047857;
+  font-size: 2rem;
+}
+
+.loader {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #d1fae5;
+  border-top-color: #047857;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .section-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .refresh-button,
+  .retry-button {
+    width: 100%;
+  }
+
+  .roster-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+}
