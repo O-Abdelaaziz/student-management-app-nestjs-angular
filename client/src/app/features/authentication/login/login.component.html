@@ -1,1 +1,96 @@
-<p>login works!</p>
+<section class="login-page" aria-labelledby="login-title">
+  <div class="login-card">
+    <header class="form-header">
+      <p class="eyebrow">Academia School</p>
+      <h1 id="login-title">Welcome back</h1>
+      <p class="subtitle">Sign in to continue to your school workspace.</p>
+    </header>
+
+    @if (loginForm().errors().length > 0) {
+      <div class="server-error" role="alert" aria-live="assertive">
+        @for (error of loginForm().errors(); track $index) {
+          <p>{{ error.message }}</p>
+        }
+      </div>
+    }
+
+    <form class="login-form" [formRoot]="loginForm">
+      <div class="field">
+        <label for="login-email">Email address</label>
+        <input
+          id="login-email"
+          type="email"
+          autocomplete="username"
+          inputmode="email"
+          placeholder="you@school.edu"
+          [formField]="loginForm.email"
+          [attr.aria-invalid]="
+            loginForm.email().touched() && loginForm.email().invalid()
+              ? 'true'
+              : null
+          "
+          [attr.aria-describedby]="
+            loginForm.email().touched() && loginForm.email().invalid()
+              ? 'login-email-errors'
+              : null
+          "
+        />
+        @if (loginForm.email().touched() && loginForm.email().invalid()) {
+          <ul id="login-email-errors" class="field-errors">
+            @for (error of loginForm.email().errors(); track error.kind) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          [formField]="loginForm.password"
+          [attr.aria-invalid]="
+            loginForm.password().touched() && loginForm.password().invalid()
+              ? 'true'
+              : null
+          "
+          [attr.aria-describedby]="
+            loginForm.password().touched() && loginForm.password().invalid()
+              ? 'login-password-errors'
+              : null
+          "
+        />
+        @if (
+          loginForm.password().touched() && loginForm.password().invalid()
+        ) {
+          <ul id="login-password-errors" class="field-errors">
+            @for (error of loginForm.password().errors(); track error.kind) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <button
+        class="submit-button"
+        type="submit"
+        [disabled]="loginForm().submitting()"
+        [attr.aria-busy]="loginForm().submitting()"
+      >
+        @if (loginForm().submitting()) {
+          Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+
+    <p class="form-footer">
+      Don’t have an account?
+      <a routerLink="/register">Create one</a>
+    </p>
+  </div>
+</section>

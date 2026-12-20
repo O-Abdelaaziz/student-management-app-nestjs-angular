@@ -1,1 +1,136 @@
-<p>register works!</p>
+<section class="register-page" aria-labelledby="register-title">
+  <div class="register-card">
+    <header class="form-header">
+      <p class="eyebrow">Academia School</p>
+      <h1 id="register-title">Create your account</h1>
+      <p class="subtitle">
+        Register to access the tools available for your school role.
+      </p>
+    </header>
+
+    @if (registrationForm().errors().length > 0) {
+      <div class="server-error" role="alert" aria-live="assertive">
+        @for (error of registrationForm().errors(); track $index) {
+          <p>{{ error.message }}</p>
+        }
+      </div>
+    }
+
+    <form class="register-form" [formRoot]="registrationForm">
+      <div class="name-fields">
+        <div class="field">
+          <label for="first-name">First name <span>(optional)</span></label>
+          <input
+            id="first-name"
+            type="text"
+            autocomplete="given-name"
+            placeholder="Alex"
+            [formField]="registrationForm.firstName"
+          />
+        </div>
+
+        <div class="field">
+          <label for="last-name">Last name <span>(optional)</span></label>
+          <input
+            id="last-name"
+            type="text"
+            autocomplete="family-name"
+            placeholder="Morgan"
+            [formField]="registrationForm.lastName"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="you@school.edu"
+          [formField]="registrationForm.email"
+          [attr.aria-invalid]="
+            registrationForm.email().touched() &&
+            registrationForm.email().invalid()
+              ? 'true'
+              : null
+          "
+          [attr.aria-describedby]="
+            registrationForm.email().touched() &&
+            registrationForm.email().invalid()
+              ? 'email-errors'
+              : null
+          "
+        />
+        @if (
+          registrationForm.email().touched() &&
+          registrationForm.email().invalid()
+        ) {
+          <ul id="email-errors" class="field-errors">
+            @for (error of registrationForm.email().errors(); track error.kind) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="At least 8 characters"
+          [formField]="registrationForm.password"
+          [attr.aria-invalid]="
+            registrationForm.password().touched() &&
+            registrationForm.password().invalid()
+              ? 'true'
+              : null
+          "
+          [attr.aria-describedby]="
+            registrationForm.password().touched() &&
+            registrationForm.password().invalid()
+              ? 'password-errors'
+              : 'password-hint'
+          "
+        />
+        <p id="password-hint" class="field-hint">
+          Use at least 8 characters.
+        </p>
+        @if (
+          registrationForm.password().touched() &&
+          registrationForm.password().invalid()
+        ) {
+          <ul id="password-errors" class="field-errors">
+            @for (
+              error of registrationForm.password().errors();
+              track error.kind
+            ) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <button
+        class="submit-button"
+        type="submit"
+        [disabled]="registrationForm().submitting()"
+        [attr.aria-busy]="registrationForm().submitting()"
+      >
+        @if (registrationForm().submitting()) {
+          Creating account…
+        } @else {
+          Create account
+        }
+      </button>
+    </form>
+
+    <p class="form-footer">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</section>
