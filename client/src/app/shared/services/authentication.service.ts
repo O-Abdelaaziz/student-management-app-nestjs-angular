@@ -15,9 +15,7 @@ export class AuthenticationService {
   private readonly _router = inject(Router);
   private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  public register(
-    registerRequest: RegisterRequest,
-  ): Promise<ApiResponse<LoginResponse>> {
+  public register(registerRequest: RegisterRequest): Promise<ApiResponse<LoginResponse>> {
     return firstValueFrom(
       this._httpClient.post<ApiResponse<LoginResponse>>(
         API_ENDPOINTS.authentication.register,
@@ -29,10 +27,7 @@ export class AuthenticationService {
   public login(loginRequest: LoginRequest): Promise<ApiResponse<LoginResponse>> {
     return firstValueFrom(
       this._httpClient
-        .post<ApiResponse<LoginResponse>>(
-          API_ENDPOINTS.authentication.login,
-          loginRequest,
-        )
+        .post<ApiResponse<LoginResponse>>(API_ENDPOINTS.authentication.login, loginRequest)
         .pipe(
           tap(({ data }) => {
             if (this._isBrowser && data?.token) {
@@ -40,6 +35,13 @@ export class AuthenticationService {
             }
             if (this._isBrowser && data?.role) {
               localStorage.setItem('user_role', data.role);
+            }
+            if (this._isBrowser) {
+              if (data?.mustChangePassword) {
+                localStorage.setItem('must_change_password', 'true');
+              } else {
+                localStorage.removeItem('must_change_password');
+              }
             }
           }),
         ),
@@ -50,14 +52,13 @@ export class AuthenticationService {
     if (this._isBrowser) {
       localStorage.removeItem('access_token');
       localStorage.removeItem('user_role');
+      localStorage.removeItem('must_change_password');
     }
     void this._router.navigate(['/login']);
   }
 
   public isAuthenticated(): boolean {
-    return Boolean(
-      this._isBrowser && localStorage.getItem('access_token')?.trim(),
-    );
+    return Boolean(this._isBrowser && localStorage.getItem('access_token')?.trim());
   }
 
   public getUserRole(): UserRole | null {
@@ -66,9 +67,17 @@ export class AuthenticationService {
     }
 
     const role = localStorage.getItem('user_role')?.toUpperCase();
-    return role === 'ADMIN' || role === 'TEACHER' || role === 'STUDENT'
-      ? role
-      : null;
+    return role === 'ADMIN' || role === 'TEACHER' || role === 'STUDENT' ? role : null;
+  }
+
+  public isPasswordChangeRequired(): boolean {
+    return this._isBrowser && localStorage.getItem('must_change_password') === 'true';
+  }
+
+  public clearPasswordChangeRequired(): void {
+    if (this._isBrowser) {
+      localStorage.removeItem('must_change_password');
+    }
   }
 
   public isStudent(): boolean {

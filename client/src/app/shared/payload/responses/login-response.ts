@@ -7,4 +7,5 @@ export interface LoginResponse {
   lastName?: string | null;
   email: string;
   role: UserRole;
+  mustChangePassword: boolean;
 }

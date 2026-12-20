@@ -1,0 +1,310 @@
+<main class="management-page" aria-labelledby="management-title">
+  <header class="page-header">
+    <span class="eyebrow">System administration</span>
+    <h1 id="management-title">Classroom assignments</h1>
+    <p>Connect teachers and students with the classrooms they belong to.</p>
+  </header>
+
+  @if (loadErrors().length > 0) {
+    <section class="load-error" role="alert">
+      <div>
+        <h2>Some assignment data could not be loaded</h2>
+        <ul>
+          @for (error of loadErrors(); track $index) {
+            <li>{{ error }}</li>
+          }
+        </ul>
+      </div>
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="isLoading()"
+        (click)="loadAdminData()"
+      >
+        Try again
+      </button>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <section class="state-panel" role="status" aria-live="polite">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Loading classrooms, teachers, and students…</p>
+    </section>
+  } @else {
+    <section class="assignment-card" aria-label="Assignment tools">
+      <div class="assignment-tabs" aria-label="Choose assignment type">
+        <button
+          class="tab-button"
+          type="button"
+          [class.active]="activeTab() === 'teacher'"
+          [attr.aria-pressed]="activeTab() === 'teacher'"
+          [disabled]="isSubmitting()"
+          (click)="selectTab('teacher')"
+        >
+          Assign a teacher
+        </button>
+        <button
+          class="tab-button"
+          type="button"
+          [class.active]="activeTab() === 'student'"
+          [attr.aria-pressed]="activeTab() === 'student'"
+          [disabled]="isSubmitting()"
+          (click)="selectTab('student')"
+        >
+          Assign a student
+        </button>
+      </div>
+
+      @if (activeTab() === 'teacher') {
+        <section class="assignment-panel" aria-labelledby="teacher-form-title">
+          <header class="panel-header">
+            <span class="panel-icon" aria-hidden="true">◇</span>
+            <div>
+              <h2 id="teacher-form-title">Assign a classroom teacher</h2>
+              <p>
+                A teacher can manage one classroom. Assigning them here removes any previous
+                classroom assignment.
+              </p>
+            </div>
+          </header>
+
+          @if (classrooms().length === 0) {
+            <p class="empty-note" role="status">
+              No classrooms are available. Create a classroom before assigning a teacher.
+            </p>
+          }
+          @if (teachers().length === 0) {
+            <p class="empty-note" role="status">No teachers are available to assign.</p>
+          }
+          @if (teacherSuccessMessage()) {
+            <p class="success-message" role="status" aria-live="polite">
+              {{ teacherSuccessMessage() }}
+            </p>
+          }
+          @if (teacherAssignmentForm().errors().length > 0) {
+            <div class="form-errors" role="alert">
+              @for (error of teacherAssignmentForm().errors(); track $index) {
+                <p>{{ error.message }}</p>
+              }
+            </div>
+          }
+
+          <form
+            class="assignment-form"
+            [formRoot]="teacherAssignmentForm"
+            (input)="clearTeacherSuccessMessage()"
+            (change)="clearTeacherSuccessMessage()"
+          >
+            <div class="field">
+              <label for="teacher-classroom">Classroom</label>
+              <select
+                id="teacher-classroom"
+                [formField]="teacherAssignmentForm.classroomId"
+                [attr.aria-invalid]="
+                  teacherAssignmentForm.classroomId().touched() &&
+                  teacherAssignmentForm.classroomId().invalid()
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  teacherAssignmentForm.classroomId().touched() &&
+                  teacherAssignmentForm.classroomId().invalid()
+                    ? 'teacher-classroom-errors'
+                    : null
+                "
+              >
+                <option value="">Select a classroom</option>
+                @for (classroom of classrooms(); track classroom.id) {
+                  <option [value]="classroom.id">{{ classroom.name }}</option>
+                }
+              </select>
+              @if (
+                teacherAssignmentForm.classroomId().touched() &&
+                teacherAssignmentForm.classroomId().invalid()
+              ) {
+                <ul id="teacher-classroom-errors" class="field-errors">
+                  @for (error of teacherAssignmentForm.classroomId().errors(); track error.kind) {
+                    <li>{{ error.message }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="field">
+              <label for="teacher">Teacher</label>
+              <select
+                id="teacher"
+                [formField]="teacherAssignmentForm.teacherId"
+                [attr.aria-invalid]="
+                  teacherAssignmentForm.teacherId().touched() &&
+                  teacherAssignmentForm.teacherId().invalid()
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  teacherAssignmentForm.teacherId().touched() &&
+                  teacherAssignmentForm.teacherId().invalid()
+                    ? 'teacher-errors'
+                    : null
+                "
+              >
+                <option value="">Select a teacher</option>
+                @for (teacher of teachers(); track teacher.id) {
+                  <option [value]="teacher.id">
+                    {{ displayName(teacher) }} — {{ teacher.email }}
+                  </option>
+                }
+              </select>
+              @if (
+                teacherAssignmentForm.teacherId().touched() &&
+                teacherAssignmentForm.teacherId().invalid()
+              ) {
+                <ul id="teacher-errors" class="field-errors">
+                  @for (error of teacherAssignmentForm.teacherId().errors(); track error.kind) {
+                    <li>{{ error.message }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <button
+              class="submit-button"
+              type="submit"
+              [disabled]="isSubmitting() || classrooms().length === 0 || teachers().length === 0"
+              [attr.aria-busy]="teacherAssignmentForm().submitting()"
+            >
+              @if (teacherAssignmentForm().submitting()) {
+                Assigning teacher…
+              } @else {
+                Assign teacher
+              }
+            </button>
+          </form>
+        </section>
+      } @else {
+        <section class="assignment-panel" aria-labelledby="student-form-title">
+          <header class="panel-header">
+            <span class="panel-icon" aria-hidden="true">◉</span>
+            <div>
+              <h2 id="student-form-title">Enroll a student</h2>
+              <p>Choose the student and classroom for their enrollment.</p>
+            </div>
+          </header>
+
+          @if (classrooms().length === 0) {
+            <p class="empty-note" role="status">
+              No classrooms are available. Create a classroom before enrolling students.
+            </p>
+          }
+          @if (students().length === 0) {
+            <p class="empty-note" role="status">No students are available to enroll.</p>
+          }
+          @if (studentSuccessMessage()) {
+            <p class="success-message" role="status" aria-live="polite">
+              {{ studentSuccessMessage() }}
+            </p>
+          }
+          @if (studentAssignmentForm().errors().length > 0) {
+            <div class="form-errors" role="alert">
+              @for (error of studentAssignmentForm().errors(); track $index) {
+                <p>{{ error.message }}</p>
+              }
+            </div>
+          }
+
+          <form
+            class="assignment-form"
+            [formRoot]="studentAssignmentForm"
+            (input)="clearStudentSuccessMessage()"
+            (change)="clearStudentSuccessMessage()"
+          >
+            <div class="field">
+              <label for="student-classroom">Classroom</label>
+              <select
+                id="student-classroom"
+                [formField]="studentAssignmentForm.classroomId"
+                [attr.aria-invalid]="
+                  studentAssignmentForm.classroomId().touched() &&
+                  studentAssignmentForm.classroomId().invalid()
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  studentAssignmentForm.classroomId().touched() &&
+                  studentAssignmentForm.classroomId().invalid()
+                    ? 'student-classroom-errors'
+                    : null
+                "
+              >
+                <option value="">Select a classroom</option>
+                @for (classroom of classrooms(); track classroom.id) {
+                  <option [value]="classroom.id">{{ classroom.name }}</option>
+                }
+              </select>
+              @if (
+                studentAssignmentForm.classroomId().touched() &&
+                studentAssignmentForm.classroomId().invalid()
+              ) {
+                <ul id="student-classroom-errors" class="field-errors">
+                  @for (error of studentAssignmentForm.classroomId().errors(); track error.kind) {
+                    <li>{{ error.message }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="field">
+              <label for="student">Student</label>
+              <select
+                id="student"
+                [formField]="studentAssignmentForm.userId"
+                [attr.aria-invalid]="
+                  studentAssignmentForm.userId().touched() &&
+                  studentAssignmentForm.userId().invalid()
+                    ? 'true'
+                    : null
+                "
+                [attr.aria-describedby]="
+                  studentAssignmentForm.userId().touched() &&
+                  studentAssignmentForm.userId().invalid()
+                    ? 'student-errors'
+                    : null
+                "
+              >
+                <option value="">Select a student</option>
+                @for (student of students(); track student.id) {
+                  <option [value]="student.id">
+                    {{ displayName(student) }} — {{ student.email }}
+                  </option>
+                }
+              </select>
+              @if (
+                studentAssignmentForm.userId().touched() && studentAssignmentForm.userId().invalid()
+              ) {
+                <ul id="student-errors" class="field-errors">
+                  @for (error of studentAssignmentForm.userId().errors(); track error.kind) {
+                    <li>{{ error.message }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <button
+              class="submit-button"
+              type="submit"
+              [disabled]="isSubmitting() || classrooms().length === 0 || students().length === 0"
+              [attr.aria-busy]="studentAssignmentForm().submitting()"
+            >
+              @if (studentAssignmentForm().submitting()) {
+                Enrolling student…
+              } @else {
+                Enroll student
+              }
+            </button>
+          </form>
+        </section>
+      }
+    </section>
+  }
+</main>

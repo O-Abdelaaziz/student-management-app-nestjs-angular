@@ -1,0 +1,175 @@
+.registration-page {
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+  padding: clamp(2rem, 6vw, 4rem) 1rem;
+  background: radial-gradient(ellipse at 10% 10%, rgb(167 243 208 / 30%), transparent 35%), #f8fafc;
+}
+
+.registration-card {
+  width: min(100%, 38rem);
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 8%);
+}
+
+.page-header {
+  margin-bottom: 1.75rem;
+}
+
+.back-link {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  color: #047857;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 0.9rem 0 0.55rem;
+  color: #064e3b;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.page-header p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.registration-form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.name-fields {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.field label {
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.field label span {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #059669;
+  outline: 3px solid rgb(52 211 153 / 25%);
+}
+
+.field [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.field-hint,
+.field-errors {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.field-hint {
+  color: #64748b;
+}
+
+.field-errors {
+  padding-left: 1.2rem;
+  color: #b91c1c;
+}
+
+.success-message,
+.form-errors {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  line-height: 1.5;
+}
+
+.success-message {
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.form-errors {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.form-errors p {
+  margin: 0.25rem 0;
+}
+
+.submit-button {
+  min-height: 2.85rem;
+  margin-top: 0.25rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.submit-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.submit-button:focus-visible,
+.back-link:focus-visible {
+  outline: 3px solid #34d399;
+  outline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  .name-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

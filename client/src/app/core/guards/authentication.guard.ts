@@ -13,9 +13,7 @@ function getAllowedRoles(value: unknown): readonly UserRole[] | undefined {
   }
 
   if (!Array.isArray(value) || !value.every(isUserRole)) {
-    throw new Error(
-      'Route data "allowedRoles" must contain valid user roles.',
-    );
+    throw new Error('Route data "allowedRoles" must contain valid user roles.');
   }
 
   return value;
@@ -32,11 +30,13 @@ export const authenticationGuard: CanActivateFn = (route, state) => {
     });
   }
 
+  const isPasswordChangeRoute = route.data['allowForcedPasswordChange'] === true;
+  if (authenticationService.isPasswordChangeRequired() && !isPasswordChangeRoute) {
+    return router.createUrlTree(['/account/change-password']);
+  }
+
   const userRole = authenticationService.getUserRole();
-  if (
-    allowedRoles?.length &&
-    (!userRole || !allowedRoles.includes(userRole))
-  ) {
+  if (allowedRoles?.length && (!userRole || !allowedRoles.includes(userRole))) {
     return router.createUrlTree(['/login']);
   }
 

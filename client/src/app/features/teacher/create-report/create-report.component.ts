@@ -45,14 +45,14 @@ export class CreateReportComponent implements OnInit {
       required(path.studentId, { message: 'Select a student.' });
       required(path.term, { message: 'Select an academic term.' });
       required(path.academicYear, { message: 'Enter the academic year.' });
-      disabled(path.studentId, () => this.isSubmitting());
-      disabled(path.term, () => this.isSubmitting());
-      disabled(path.academicYear, () => this.isSubmitting());
+      disabled(path.studentId, { when: () => this.isSubmitting() });
+      disabled(path.term, { when: () => this.isSubmitting() });
+      disabled(path.academicYear, { when: () => this.isSubmitting() });
       applyEach(path.gradeEntries, (gradePath) => {
         required(gradePath.subject, { message: 'Enter a subject name.' });
         required(gradePath.grade, { message: 'Select a grade.' });
-        disabled(gradePath.subject, () => this.isSubmitting());
-        disabled(gradePath.grade, () => this.isSubmitting());
+        disabled(gradePath.subject, { when: () => this.isSubmitting() });
+        disabled(gradePath.grade, { when: () => this.isSubmitting() });
       });
     },
     {

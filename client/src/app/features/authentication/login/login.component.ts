@@ -1,11 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  email,
-  form,
-  FormField,
-  FormRoot,
-  required,
-} from '@angular/forms/signals';
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from '../../../shared/services/authentication.service';
 import { getHttpErrorMessage } from '../../../shared/utils/http-error-message';
@@ -59,14 +53,14 @@ export class LoginComponent {
             };
           }
 
-          const navigated = await this._router.navigateByUrl(
-            this.getReturnUrl(),
-          );
+          const destination = this._authenticationService.isPasswordChangeRequired()
+            ? '/account/change-password'
+            : this.getReturnUrl();
+          const navigated = await this._router.navigateByUrl(destination);
           if (!navigated) {
             return {
               kind: 'navigation',
-              message:
-                'You are signed in, but the requested page could not be opened.',
+              message: 'You are signed in, but the requested page could not be opened.',
             };
           }
           return;
@@ -76,11 +70,8 @@ export class LoginComponent {
   );
 
   private getReturnUrl(): string {
-    const returnUrl =
-      this._activatedRoute.snapshot.queryParamMap.get('returnUrl');
+    const returnUrl = this._activatedRoute.snapshot.queryParamMap.get('returnUrl');
 
-    return returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
-      ? returnUrl
-      : '/';
+    return returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/';
   }
 }

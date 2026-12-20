@@ -1,0 +1,223 @@
+<main class="registration-page" aria-labelledby="page-title">
+  <section class="registration-card">
+    <header class="page-header">
+      <a class="back-link" routerLink="/admin/dashboard">← Admin overview</a>
+      <span class="eyebrow">System administration</span>
+      <h1 id="page-title">Create an account</h1>
+      <p>Create a student, teacher, or administrator account for your school.</p>
+    </header>
+
+    @if (successMessage()) {
+      <p class="success-message" role="status" aria-live="polite">
+        {{ successMessage() }}
+      </p>
+    }
+
+    @if (!successMessage() && registrationForm().errors().length > 0) {
+      <div class="form-errors" role="alert" aria-live="assertive">
+        @for (error of registrationForm().errors(); track $index) {
+          <p>{{ error.message }}</p>
+        }
+      </div>
+    }
+
+    <form
+      class="registration-form"
+      [formRoot]="registrationForm"
+      (input)="clearSuccessMessage()"
+      (change)="clearSuccessMessage()"
+    >
+      <div class="name-fields">
+        <div class="field">
+          <label for="first-name">First name <span>(optional)</span></label>
+          <input
+            id="first-name"
+            type="text"
+            autocomplete="given-name"
+            placeholder="Alex"
+            [formField]="registrationForm.firstName"
+            [attr.aria-invalid]="
+              !successMessage() &&
+              registrationForm.firstName().touched() &&
+              registrationForm.firstName().invalid()
+                ? 'true'
+                : null
+            "
+            [attr.aria-describedby]="
+              !successMessage() &&
+              registrationForm.firstName().touched() &&
+              registrationForm.firstName().invalid()
+                ? 'first-name-errors'
+                : null
+            "
+          />
+          @if (
+            !successMessage() &&
+            registrationForm.firstName().touched() &&
+            registrationForm.firstName().invalid()
+          ) {
+            <ul id="first-name-errors" class="field-errors">
+              @for (error of registrationForm.firstName().errors(); track error.kind) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="field">
+          <label for="last-name">Last name <span>(optional)</span></label>
+          <input
+            id="last-name"
+            type="text"
+            autocomplete="family-name"
+            placeholder="Morgan"
+            [formField]="registrationForm.lastName"
+            [attr.aria-invalid]="
+              !successMessage() &&
+              registrationForm.lastName().touched() &&
+              registrationForm.lastName().invalid()
+                ? 'true'
+                : null
+            "
+            [attr.aria-describedby]="
+              !successMessage() &&
+              registrationForm.lastName().touched() &&
+              registrationForm.lastName().invalid()
+                ? 'last-name-errors'
+                : null
+            "
+          />
+          @if (
+            !successMessage() &&
+            registrationForm.lastName().touched() &&
+            registrationForm.lastName().invalid()
+          ) {
+            <ul id="last-name-errors" class="field-errors">
+              @for (error of registrationForm.lastName().errors(); track error.kind) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="name@school.edu"
+          [formField]="registrationForm.email"
+          [attr.aria-invalid]="
+            !successMessage() &&
+            registrationForm.email().touched() &&
+            registrationForm.email().invalid()
+              ? 'true'
+              : null
+          "
+          [attr.aria-describedby]="
+            !successMessage() &&
+            registrationForm.email().touched() &&
+            registrationForm.email().invalid()
+              ? 'email-errors'
+              : null
+          "
+        />
+        @if (
+          !successMessage() &&
+          registrationForm.email().touched() &&
+          registrationForm.email().invalid()
+        ) {
+          <ul id="email-errors" class="field-errors">
+            @for (error of registrationForm.email().errors(); track error.kind) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Account password</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="At least 8 characters"
+          [formField]="registrationForm.password"
+          [attr.aria-invalid]="
+            !successMessage() &&
+            registrationForm.password().touched() &&
+            registrationForm.password().invalid()
+              ? 'true'
+              : null
+          "
+          [attr.aria-describedby]="
+            !successMessage() &&
+            registrationForm.password().touched() &&
+            registrationForm.password().invalid()
+              ? 'password-errors'
+              : 'password-hint'
+          "
+        />
+        <p id="password-hint" class="field-hint">Use at least 8 characters.</p>
+        @if (
+          !successMessage() &&
+          registrationForm.password().touched() &&
+          registrationForm.password().invalid()
+        ) {
+          <ul id="password-errors" class="field-errors">
+            @for (error of registrationForm.password().errors(); track error.kind) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="field">
+        <label for="role">Account role</label>
+        <select
+          id="role"
+          [formField]="registrationForm.role"
+          [attr.aria-invalid]="
+            registrationForm.role().touched() && registrationForm.role().invalid() ? 'true' : null
+          "
+          [attr.aria-describedby]="
+            registrationForm.role().touched() && registrationForm.role().invalid()
+              ? 'role-errors'
+              : null
+          "
+        >
+          <option value="STUDENT">Student</option>
+          <option value="TEACHER">Teacher</option>
+          <option value="ADMIN">Administrator</option>
+        </select>
+        @if (
+          !successMessage() &&
+          registrationForm.role().touched() &&
+          registrationForm.role().invalid()
+        ) {
+          <ul id="role-errors" class="field-errors">
+            @for (error of registrationForm.role().errors(); track error.kind) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <button
+        class="submit-button"
+        type="submit"
+        [disabled]="registrationForm().submitting()"
+        [attr.aria-busy]="registrationForm().submitting()"
+      >
+        @if (registrationForm().submitting()) {
+          Creating account…
+        } @else {
+          Create account
+        }
+      </button>
+    </form>
+  </section>
+</main>

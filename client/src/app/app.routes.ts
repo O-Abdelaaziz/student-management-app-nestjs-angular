@@ -28,6 +28,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'account/change-password',
+    canActivate: [authenticationGuard],
+    data: { allowForcedPasswordChange: true },
+    loadComponent: () =>
+      import('./features/authentication/change-password/change-password.component').then(
+        (module) => module.ChangePasswordComponent,
+      ),
+  },
+  {
     path: 'about',
     loadComponent: () =>
       import('./features/about/about.component').then((module) => module.AboutComponent),
@@ -89,6 +98,42 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/teacher/my-students/my-students.component').then(
         (module) => module.MyStudentsComponent,
+      ),
+  },
+  {
+    path: 'admin/dashboard',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin/dashboard/dashboard.component').then(
+        (module) => module.DashboardComponent,
+      ),
+  },
+  {
+    path: 'admin/management',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin/management/management.component').then(
+        (module) => module.ManagementComponent,
+      ),
+  },
+  {
+    path: 'admin/classroom',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin/classroom/classroom.component').then(
+        (module) => module.ClassroomComponent,
+      ),
+  },
+  {
+    path: 'admin/custom-register',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin/custom-register/custom-register.component').then(
+        (module) => module.CustomRegisterComponent,
       ),
   },
   {
