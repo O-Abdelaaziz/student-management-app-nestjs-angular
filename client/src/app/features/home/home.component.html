@@ -1,0 +1,97 @@
+<div class="home-page">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero-content">
+      <h1 id="home-title" class="hero-title">
+        Empowering education through seamless digital tools
+      </h1>
+      <p class="hero-subtitle">
+        Simplify classroom administration, streamline term report cards, and
+        track student performance in one place.
+      </p>
+
+      <div class="hero-actions">
+        @if (!auth.isAuthenticated()) {
+          <a routerLink="/login" class="primary-button">Log in</a>
+          <a routerLink="/about" class="secondary-button">Learn more</a>
+        } @else if (dashboardUrl; as dashboard) {
+          <a [routerLink]="dashboard" class="primary-button">Go to dashboard</a>
+        } @else {
+          <p role="status">
+            No dashboard is available for this account.
+          </p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-section" aria-label="Platform highlights">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">Automated grading</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">Fast</span>
+        <span class="stat-label">Async performance</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">Secure</span>
+        <span class="stat-label">Role-based access</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section" aria-labelledby="features-title">
+    <header class="section-header">
+      <h2 id="features-title" class="section-title">
+        Everything you need in one place
+      </h2>
+      <p class="section-subtitle">
+        Tools designed for educational institutions, teachers, and students.
+      </p>
+    </header>
+
+    <div class="features-grid">
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">🏫</span>
+        <h3 class="feature-title">Classroom operations</h3>
+        <p class="feature-description">
+          Manage room allocations, assign teachers, and organize student
+          enrollments.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">📊</span>
+        <h3 class="feature-title">Instant report cards</h3>
+        <p class="feature-description">
+          Record term results and generate clear, consistent performance
+          reports.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon" aria-hidden="true">🛡️</span>
+        <h3 class="feature-title">Role-based access</h3>
+        <p class="feature-description">
+          Keep student, staff, and academic information available to the right
+          people.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  @if (!auth.isAuthenticated()) {
+    <section class="portal-section" aria-labelledby="portal-title">
+      <div class="portal-card">
+        <div class="portal-copy">
+          <h2 id="portal-title">Ready to access your portal?</h2>
+          <p>
+            Sign in to view your dashboard and the tools assigned to you.
+          </p>
+        </div>
+        <a routerLink="/login" class="portal-button">Log in</a>
+      </div>
+    </section>
+  }
+</div>

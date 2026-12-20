@@ -1,0 +1,127 @@
+<header class="site-header">
+  <div class="container">
+    <a routerLink="/" class="brand" (click)="closeMenu()">
+      <span class="brand-icon" aria-hidden="true">U</span>
+      <span>Academia School</span>
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-controls="primary-navigation"
+      [attr.aria-expanded]="isMenuOpen()"
+      [attr.aria-label]="isMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+      (click)="toggleMenu()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        @if (isMenuOpen()) {
+          <path d="M6 6l12 12M18 6 6 18" />
+        } @else {
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        }
+      </svg>
+    </button>
+
+    <nav
+      id="primary-navigation"
+      class="nav-links"
+      [class.is-open]="isMenuOpen()"
+      aria-label="Primary navigation"
+      (click)="closeMenu()"
+    >
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="nav-item"
+      >
+        Home
+      </a>
+      <a
+        routerLink="/about"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-item"
+      >
+        About Us
+      </a>
+      <a
+        routerLink="/timetable"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-item"
+      >
+        Timetable
+      </a>
+
+      @if (auth.isStudent()) {
+        <a
+          routerLink="/student/dashboard"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+        >
+          Student Dashboard
+        </a>
+      }
+
+      @if (auth.isTeacher()) {
+        <a
+          routerLink="/teacher/dashboard"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+        >
+          Teacher Dashboard
+        </a>
+      }
+
+      @if (auth.isAdmin()) {
+        <a
+          routerLink="/admin/dashboard"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+        >
+          Admin Dashboard
+        </a>
+      }
+
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/profile"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+        >
+          Profile
+        </a>
+      }
+    </nav>
+
+    <div class="authSection">
+      @if (auth.isAuthenticated()) {
+        <span class="role-badge">{{ auth.getUserRole() }}</span>
+        <button
+          type="button"
+          class="logout-button"
+          aria-label="Log out"
+          (click)="handleLogout()"
+        >
+          <svg class="logout-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            />
+          </svg>
+          <span class="logout-label">Log out</span>
+        </button>
+      } @else {
+        <a routerLink="/login" class="login-button" (click)="closeMenu()">Log in</a>
+      }
+    </div>
+  </div>
+</header>
