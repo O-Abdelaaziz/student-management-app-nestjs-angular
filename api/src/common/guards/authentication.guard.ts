@@ -13,6 +13,7 @@ import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { UserRole } from '../../generated/prisma/enums';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { AuthenticatedRequest } from '../security/interfaces/authenticated-request.interface';
+import { ALLOW_DURING_FORCED_PASSWORD_CHANGE } from '../decorators/allow-during-forced-password-change.decorator';
 
 // export interface AuthenticatedUser {
 //   id: string;
@@ -59,6 +60,7 @@ export class AuthenticationGuard implements CanActivate {
         email: true,
         role: true,
         isActive: true,
+        mustChangePassword: true,
       },
     });
 
@@ -69,6 +71,18 @@ export class AuthenticationGuard implements CanActivate {
     if (!user.isActive) {
       throw new ForbiddenException(
         'User account is inactive. Please contact support',
+      );
+    }
+
+    request.user = user;
+
+    const canChangePassword = this.reflector.getAllAndOverride<boolean>(
+      ALLOW_DURING_FORCED_PASSWORD_CHANGE,
+      [context.getHandler(), context.getClass()],
+    );
+    if (user.mustChangePassword && !canChangePassword) {
+      throw new ForbiddenException(
+        'Change your password before using this account.',
       );
     }
 
@@ -83,7 +97,6 @@ export class AuthenticationGuard implements CanActivate {
       );
     }
 
-    request.user = user;
     return true;
   }
 

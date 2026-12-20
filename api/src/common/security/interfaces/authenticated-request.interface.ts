@@ -1,4 +1,4 @@
-import { UserRole } from "../../../generated/prisma/enums";
+import { UserRole } from '../../../generated/prisma/enums';
 import type { Request } from 'express';
 
 export interface AuthenticatedUser {
@@ -6,6 +6,7 @@ export interface AuthenticatedUser {
   email: string;
   role: UserRole;
   isActive: boolean;
+  mustChangePassword: boolean;
 }
 
 export interface AuthenticatedRequest extends Request {

@@ -2,6 +2,7 @@ import { UserRole } from '../../generated/prisma/client';
 import { PrismaService } from './../../db/prisma.service';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -10,6 +11,9 @@ import { UserProfileUpdateDto } from './dto/user-profile-update.dto';
 import * as bcrypt from 'bcrypt';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { AuthenticatedUser } from '../../common/security/interfaces/authenticated-request.interface';
+import { CreateUserDto } from './dto/create-user.dto';
+import { Prisma } from '../../generated/prisma/client';
+import { UserResponse } from './dto/user-response.dto';
 @Injectable()
 export class UsersService {
   constructor(private readonly prismaService: PrismaService) {}
@@ -17,7 +21,7 @@ export class UsersService {
   public async getUserProfile(currentUser: AuthenticatedUser) {
     const user = await this.prismaService.user.findUnique({
       where: { id: currentUser.id },
-      omit: { password: true },
+      omit: { password: true, mustChangePassword: true },
       include: { classroom: true, results: true },
     });
 
@@ -40,16 +44,27 @@ export class UsersService {
       throw new NotFoundException('User record not found');
     }
 
-    return this.prismaService.user.update({
-      where: { id: currentUser.id },
-      omit: { password: true },
-      data: {
-        firstName: updateUserProfileDto.firstName,
-        lastName: updateUserProfileDto.lastName,
-        phone: updateUserProfileDto.phoneNumber,
-        bio: updateUserProfileDto.bio,
-      },
-    });
+    try {
+      return await this.prismaService.user.update({
+        where: { id: currentUser.id },
+        omit: { password: true, mustChangePassword: true },
+        data: {
+          firstName: updateUserProfileDto.firstName,
+          lastName: updateUserProfileDto.lastName,
+          phone: updateUserProfileDto.phoneNumber,
+          bio: updateUserProfileDto.bio,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('Phone number is already in use.');
+      }
+
+      throw error;
+    }
   }
 
   public async getAllUsers(role?: string) {
@@ -67,12 +82,60 @@ export class UsersService {
 
     return this.prismaService.user.findMany({
       where: resolvedRole ? { role: resolvedRole } : undefined,
-      omit: { password: true },
+      omit: { password: true, mustChangePassword: true },
       include: {
         classroom: true,
         results: true,
       },
     });
+  }
+
+  public async createUser(dto: CreateUserDto): Promise<UserResponse> {
+    const email = dto.email.trim().toLowerCase();
+    const existingUser = await this.prismaService.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    if (existingUser) {
+      throw new ConflictException('Email is already registered');
+    }
+
+    const password = await bcrypt.hash(dto.password, 10);
+
+    try {
+      const user = await this.prismaService.user.create({
+        data: {
+          firstName: dto.firstName,
+          lastName: dto.lastName,
+          email,
+          password,
+          role: dto.role,
+        },
+        omit: { password: true },
+      });
+
+      return {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        phoneNumber: user.phone,
+        bio: user.bio,
+        classroomId: user.classroomId,
+      };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('Email is already registered');
+      }
+
+      throw error;
+    }
   }
 
   public async changePassword(
@@ -105,7 +168,10 @@ export class UsersService {
 
     await this.prismaService.user.update({
       where: { id: currentUser.id },
-      data: { password: hashedPassword },
+      data: {
+        password: hashedPassword,
+        mustChangePassword: false,
+      },
     });
   }
 }

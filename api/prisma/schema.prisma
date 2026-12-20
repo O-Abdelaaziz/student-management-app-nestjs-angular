@@ -28,24 +28,25 @@ enum GradeTerm {
 
 // MODEL DEFINITIONS
 model User {
-  id                String           @id @default(cuid())
-  firstName         String?          @map("first_name") @db.VarChar(50)
-  lastName          String?          @map("last_name") @db.VarChar(50)
-  phone             String?          @unique @db.VarChar(20)
-  email             String           @unique
-  password          String           @db.VarChar(255)
-  role              UserRole         @default(STUDENT)
-  isActive          Boolean          @default(true) @map("is_active")
-  bio               String?          @db.Text
-  classroomId       String?          @map("classroom_id")
+  id                 String           @id @default(cuid())
+  firstName          String?          @map("first_name") @db.VarChar(50)
+  lastName           String?          @map("last_name") @db.VarChar(50)
+  phone              String?          @unique @db.VarChar(20)
+  email              String           @unique
+  password           String           @db.VarChar(255)
+  role               UserRole         @default(STUDENT)
+  isActive           Boolean          @default(true) @map("is_active")
+  mustChangePassword Boolean          @default(false) @map("must_change_password")
+  bio                String?          @db.Text
+  classroomId        String?          @map("classroom_id")
   // Relationships Many-to-One with Classroom
-  classroom         Classroom?       @relation("StudentClassroom", fields: [classroomId], references: [id], onDelete: SetNull)
+  classroom          Classroom?       @relation("StudentClassroom", fields: [classroomId], references: [id], onDelete: SetNull)
   // Relationships One-to-One with Classroom (for teachers)
-  managedClassrooms Classroom?       @relation("TeacherClassroom")
+  managedClassrooms  Classroom?       @relation("TeacherClassroom")
   // Relationships One-to-Many with AcademicResult
-  results           AcademicResult[]
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
+  results            AcademicResult[]
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
 
   @@map("users")
 }

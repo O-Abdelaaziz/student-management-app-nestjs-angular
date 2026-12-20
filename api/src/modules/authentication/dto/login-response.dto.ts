@@ -7,4 +7,5 @@ export class LoginResponseDto {
   lastName?: string | null;
   email: string;
   role: UserRole;
+  mustChangePassword: boolean;
 }

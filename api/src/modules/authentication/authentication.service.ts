@@ -87,6 +87,7 @@ export class AuthenticationService {
       lastName: user.lastName,
       email: user.email,
       role: user.role,
+      mustChangePassword: user.mustChangePassword,
     };
   }
 }

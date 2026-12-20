@@ -1,19 +1,35 @@
-import { IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UserProfileUpdateDto {
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || null : value,
+  )
   @IsString()
   @IsOptional()
-  firstName?: string;
+  @MaxLength(50)
+  firstName?: string | null;
 
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || null : value,
+  )
   @IsString()
   @IsOptional()
-  lastName?: string;
+  @MaxLength(50)
+  lastName?: string | null;
 
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || null : value,
+  )
   @IsString()
   @IsOptional()
-  phoneNumber?: string;
+  @MaxLength(20)
+  phoneNumber?: string | null;
 
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim() || null : value,
+  )
   @IsString()
   @IsOptional()
-  bio?: string;
+  bio?: string | null;
 }

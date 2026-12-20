@@ -31,6 +31,48 @@
 $ npm install
 ```
 
+## Initial admin account
+
+For local development, set these values in the ignored `api/.env` file. In
+production, provide them through your deployment secret store:
+
+- `DATABASE_URL`: used by the API and seed script.
+- `DATABASE_URL_UNPOOLED`: used by Prisma migrations.
+- `INITIAL_ADMIN_EMAIL`: required only when creating the first admin.
+- `INITIAL_ADMIN_PASSWORD`: required only when creating the first admin; use a
+  unique password of at least 16 characters.
+
+Never commit `.env` files or share the initial password. The seed does not run
+when the API starts. Before starting the applications for the first time, run
+this from `api/`:
+
+```bash
+npm run db:setup
+```
+
+This applies pending migrations, then creates an `ADMIN` only if none exists.
+On success, the seed reports that the account was created; if an admin already
+exists, it reports that no account or password was changed. The seed is safe to
+rerun and does not require the initial admin credentials after an admin exists.
+If setup fails because the initial password is too short, update the local
+secret and rerun `npm run db:setup`; migrations are safe to rerun.
+
+Then start the API in a terminal from `api/`:
+
+```bash
+npm run start:dev
+```
+
+In another terminal, start the frontend from `client/`:
+
+```bash
+npm start
+```
+
+Sign in with the initial admin credentials. The app will require a password
+change before allowing access to protected API routes. The replacement password
+must be at least 12 characters.
+
 ## Compile and run the project
 
 ```bash
