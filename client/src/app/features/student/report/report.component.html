@@ -1,0 +1,109 @@
+<main class="report-page" aria-labelledby="report-title">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Academic progress</span>
+      <h1 id="report-title">My report cards</h1>
+      <p class="intro">
+        Review your results by term. Printing opens your browser’s print dialog, where you can
+        choose to save a PDF.
+      </p>
+    </div>
+
+    @if (reports().length > 0) {
+      <button
+        class="print-button print-all-button"
+        type="button"
+        [disabled]="isPreparingPrint()"
+        (click)="printTerm()"
+      >
+        Print all reports
+      </button>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <section class="message-panel" role="status" aria-live="polite">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Loading your report cards…</p>
+    </section>
+  } @else if (errorMessage()) {
+    <section class="message-panel error-panel" role="alert">
+      <h2>Reports could not be loaded</h2>
+      <p>{{ errorMessage() }}</p>
+      <button class="print-button" type="button" [disabled]="isLoading()" (click)="loadReports()">
+        Try again
+      </button>
+    </section>
+  } @else if (reports().length === 0) {
+    <section class="message-panel" aria-live="polite">
+      <span class="empty-icon" aria-hidden="true">▤</span>
+      <h2>No results yet</h2>
+      <p>Your report cards will appear here when results are posted.</p>
+    </section>
+  } @else {
+    <section class="reports-section" aria-label="Academic reports">
+      <p class="result-count">
+        {{ reports().length }}
+        {{ reports().length === 1 ? 'report card' : 'report cards' }}
+      </p>
+
+      <div class="reports-grid">
+        @for (report of reports(); track report.id) {
+          <article
+            class="report-card"
+            [class.hide-for-print]="printingTermId() !== null && printingTermId() !== report.id"
+          >
+            <header class="card-header">
+              <div>
+                <h2>{{ report.term }}</h2>
+                <p>Academic year {{ report.academicYear }}</p>
+              </div>
+              <button
+                class="print-button print-term-button"
+                type="button"
+                [disabled]="isPreparingPrint()"
+                (click)="printTerm(report.id)"
+              >
+                Print this report
+              </button>
+            </header>
+
+            @if (report.grades.length > 0) {
+              <div class="table-scroll">
+                <table>
+                  <caption class="visually-hidden">
+                    {{
+                      report.term
+                    }}
+                    results for academic year
+                    {{
+                      report.academicYear
+                    }}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Subject</th>
+                      <th scope="col">Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (grade of report.grades; track grade.subject) {
+                      <tr>
+                        <th scope="row">{{ grade.subject }}</th>
+                        <td>
+                          <span class="grade-value">{{ grade.grade }}</span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="no-grades">No subject grades have been posted.</p>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+</main>

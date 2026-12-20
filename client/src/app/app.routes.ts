@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authenticationGuard } from './core/guards/authentication.guard';
 
 export const routes: Routes = [
   {
@@ -10,9 +11,7 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () =>
-      import('./features/home/home.component').then(
-        (module) => module.HomeComponent,
-      ),
+      import('./features/home/home.component').then((module) => module.HomeComponent),
   },
   {
     path: 'register',
@@ -31,15 +30,43 @@ export const routes: Routes = [
   {
     path: 'about',
     loadComponent: () =>
-      import('./features/about/about.component').then(
-        (module) => module.AboutComponent,
+      import('./features/about/about.component').then((module) => module.AboutComponent),
+  },
+  {
+    path: 'timetable',
+    loadComponent: () =>
+      import('./features/timetable/timetable.component').then(
+        (module) => module.TimetableComponent,
       ),
+  },
+  {
+    path: 'student/dashboard',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['STUDENT'] },
+    loadComponent: () =>
+      import('./features/student/dashboard/dashboard.component').then(
+        (module) => module.DashboardComponent,
+      ),
+  },
+  {
+    path: 'student/classmates',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['STUDENT'] },
+    loadComponent: () =>
+      import('./features/student/classmate/classmate.component').then(
+        (module) => module.ClassmateComponent,
+      ),
+  },
+  {
+    path: 'student/report',
+    canActivate: [authenticationGuard],
+    data: { allowedRoles: ['STUDENT'] },
+    loadComponent: () =>
+      import('./features/student/report/report.component').then((module) => module.ReportComponent),
   },
   {
     path: '**',
     loadComponent: () =>
-      import('./features/not-found/not-found.component').then(
-        (module) => module.NotFoundComponent,
-      ),
+      import('./features/not-found/not-found.component').then((module) => module.NotFoundComponent),
   },
 ];

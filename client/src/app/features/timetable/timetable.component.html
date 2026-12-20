@@ -1,0 +1,57 @@
+<section class="timetable-page" aria-labelledby="timetable-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Academic planning</p>
+      <h1 id="timetable-title">Weekly timetable</h1>
+      <p class="intro">
+        A sample Monday-to-Friday schedule for organizing the school day.
+      </p>
+    </div>
+    <span class="sample-badge">Sample schedule</span>
+  </header>
+
+  <p class="schedule-notice" role="note">
+    This timetable is illustrative. Actual class schedules are not currently
+    provided by the application.
+  </p>
+
+  <p class="scroll-hint" id="timetable-scroll-hint">
+    On smaller screens, scroll horizontally to view all weekdays.
+  </p>
+
+  <div
+    class="table-scroll"
+    role="region"
+    aria-labelledby="timetable-title"
+    aria-describedby="timetable-scroll-hint"
+    tabindex="0"
+  >
+    <table class="schedule-table">
+      <caption>
+        Example school-day schedule from Monday through Friday
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          @for (day of weekdays; track day) {
+            <th scope="col">{{ day }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of schedule; track row.id) {
+          <tr [class.shared-row]="row.kind === 'shared'">
+            <th scope="row">{{ row.period }}</th>
+            @if (row.kind === 'shared') {
+              <td colspan="5">{{ row.title }}</td>
+            } @else {
+              @for (day of weekdays; track day) {
+                <td>{{ row.lessons[day] }}</td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
