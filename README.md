@@ -17,6 +17,7 @@ classrooms, assignments, and academic results.
 - [Technology Stack](#technology-stack)
 - [Repository Structure](#repository-structure)
 - [Prerequisites](#prerequisites)
+- [Docker Compose](#docker-compose)
 - [Getting Started](#getting-started)
   - [Configure the API](#1-configure-the-api)
   - [Install and set up the database](#2-install-and-set-up-the-database)
@@ -81,6 +82,8 @@ Dependency versions are declared in `api/package.json` and
 .
 ├── api/
 │   ├── docs/                         # Database setup documentation
+│   ├── Dockerfile                    # API and migration container targets
+│   ├── .dockerignore
 │   ├── prisma/
 │   │   ├── migrations/               # PostgreSQL migrations
 │   │   ├── schema.prisma             # User, classroom, and result models
@@ -94,6 +97,9 @@ Dependency versions are declared in `api/package.json` and
 │   ├── prisma7.config.ts             # Prisma CLI configuration
 │   └── package.json
 ├── client/
+│   ├── Dockerfile                    # Angular production image
+│   ├── nginx.conf                    # SPA fallback and API reverse proxy
+│   ├── .dockerignore
 │   ├── public/                       # Static assets
 │   ├── src/
 │   │   ├── app/
@@ -103,6 +109,8 @@ Dependency versions are declared in `api/package.json` and
 │   │   └── environments/             # Development and production API settings
 │   ├── angular.json
 │   └── package.json
+├── compose.yaml                      # PostgreSQL, migration, API, and client services
+├── .env.docker.example               # Safe local Compose environment template
 └── screenshots/                      # Application screenshots
 ```
 
@@ -114,12 +122,40 @@ it is generated locally and should not be committed.
 ## Prerequisites
 
 - Node.js **22.22.3 or newer in the 22.x line**, **24.15.0 or newer in the
-  24.x line**, or **26.0.0 or newer**. These versions satisfy the Angular 22
-  package engine requirement and NestJS 12's Node.js 20+ requirement.
-- npm. The client manifest specifies `npm@12.2.0`.
-- A reachable PostgreSQL database. The project does not include a database
-  container or local database provisioning script.
+  24.x line**, or **26.0.0 or newer**, plus npm, for running the applications
+  directly on the host. The client manifest specifies `npm@12.2.0`.
+- A reachable PostgreSQL database for manual setup. Docker Compose provisions
+  PostgreSQL for the containerized setup.
+- Docker Engine and Docker Compose v2, if using the containerized setup below.
 - Git to clone the repository.
+
+↑ [Back to top](#table-of-contents)
+
+## Docker Compose
+
+From the repository root, create a local environment file and replace the
+placeholder secrets and initial-admin credentials:
+
+```powershell
+Copy-Item .env.docker.example .env.docker
+```
+
+Then start the stack from the repository root:
+
+```powershell
+docker compose --env-file .env.docker up --build
+```
+
+Compose starts PostgreSQL, waits for it to become healthy, runs migrations and
+the idempotent initial-admin seed once, then starts the API and Angular client.
+Open the application at `http://localhost:8080`; API requests and Swagger are
+proxied through the same origin at `/api/v1` and `/api/v1/docs`.
+
+The database data is stored in the `postgres_data` named volume and survives
+container restarts. Stop the services with `docker compose --env-file
+.env.docker down`; this keeps the database volume. The sample values are for
+local development only. Do not commit `.env.docker` or use its placeholder
+secrets in a deployed environment.
 
 ↑ [Back to top](#table-of-contents)
 
