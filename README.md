@@ -23,6 +23,8 @@ classrooms, assignments, and academic results.
   - [Start the applications](#3-start-the-applications)
 - [Application Usage](#application-usage)
 - [API Routes](#api-routes)
+- [API Examples](#api-examples)
+- [Troubleshooting](#troubleshooting)
 - [Testing and Quality Checks](#testing-and-quality-checks)
 - [Screenshots](#screenshots)
 - [Roadmap](#roadmap)
@@ -62,6 +64,7 @@ the API at `http://localhost:3000`.
 | Area               | Technologies                                                              |
 | ------------------ | ------------------------------------------------------------------------- |
 | Backend            | NestJS 12, TypeScript 6, Node.js, Passport/JWT, bcrypt                    |
+| API documentation  | `@nestjs/swagger`, Swagger UI                                             |
 | Database           | PostgreSQL, Prisma ORM 7.10, Prisma PostgreSQL driver adapter             |
 | Backend validation | `class-validator`, `class-transformer`                                    |
 | Frontend           | Angular 22, TypeScript 6, Angular Router, Signal Forms, RxJS              |
@@ -164,11 +167,9 @@ Other supported settings:
 | `JWT_ISSUER`, `JWT_AUDIENCE`                    | Optional JWT claims; the API has defaults.                                                                                    |
 | `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` | Required by the seed only when no admin exists. The email must be valid; the initial password must be at least 16 characters. |
 
-**Environment template note:** the current `.env.example` spells the JWT key
-`SECRETE_JWT_KEY` (with an extra `E`), but the API reads `SECRET_JWT_KEY`. Use
-`SECRET_JWT_KEY` in `.env`. The token lifetime is currently set to 15 minutes
-in the API; `ACCESS_TOKEN_EXPIRE` in the template is not currently read by the
-application.
+The API reads `SECRET_JWT_KEY` to sign tokens. Token lifetime is currently set
+to 15 minutes; `ACCESS_TOKEN_EXPIRE` in the template is not currently read by
+the application.
 
 Keep `.env` files and real credentials out of version control.
 
@@ -238,7 +239,10 @@ connected to persisted class schedule data.
 
 All routes below are prefixed with `/api/v1`. Routes marked “authenticated”
 require a valid sign-in; role-specific routes also enforce the stated role.
-There is no Swagger/OpenAPI endpoint configured in the API.
+Interactive Swagger documentation is available at
+[`http://localhost:3000/api/v1/docs`](http://localhost:3000/api/v1/docs) while
+the API is running on its default port. If you change `PORT`, use that port in
+the URL.
 
 | Method  | Route                        | Access and purpose                                  |
 | ------- | ---------------------------- | --------------------------------------------------- |
@@ -258,6 +262,61 @@ There is no Swagger/OpenAPI endpoint configured in the API.
 | `GET`   | `/classrooms/my-classmates`  | Student; lists classmates.                          |
 | `POST`  | `/academics/results`         | Teacher; records academic results.                  |
 | `GET`   | `/academics/me`              | Student; lists the current user's results.          |
+
+↑ [Back to top](#table-of-contents)
+
+## API Examples
+
+The API wraps successful responses in an envelope containing `statusCode`,
+`statusText`, `message`, and `data`. Login returns the access token in
+`data.token`.
+
+Sign in and retrieve the current user's profile:
+
+```bash
+curl --request POST http://localhost:3000/api/v1/authentication/login \
+  --header 'Content-Type: application/json' \
+  --data '{"email":"admin@your-school.example","password":"<your-current-password>"}'
+
+curl http://localhost:3000/api/v1/users/me \
+  --header 'Authorization: Bearer <access-token>'
+```
+
+Replace the example credentials and token with your own values. A seeded admin
+must complete the required first-login password change before using protected
+routes.
+
+A teacher can submit results for a student in their managed classroom:
+
+```bash
+curl --request POST http://localhost:3000/api/v1/academics/results \
+  --header 'Content-Type: application/json' \
+  --header 'Authorization: Bearer <teacher-access-token>' \
+  --data '{"studentId":"<student-id>","term":"FIRST_TERM","academicYear":"2026-2027","grades":{"Mathematics":"A","Science":"B+"}}'
+```
+
+For the complete request schemas and available operations, use the [Swagger
+UI](http://localhost:3000/api/v1/docs).
+
+↑ [Back to top](#table-of-contents)
+
+## Troubleshooting
+
+- **Database connection errors:** confirm PostgreSQL is running and that
+  `DATABASE_URL` is the runtime connection string. Prisma migrations use
+  `DATABASE_URL_UNPOOLED`; verify its host, credentials, database name, and
+  network access too.
+- **Pending migrations or missing Prisma Client:** from `api/`, run
+  `npx prisma generate --config prisma7.config.ts` followed by
+  `npm run db:setup`.
+- **Browser CORS errors:** set `ALLOW_ORIGINS` in `api/.env` to the exact client
+  origin, such as `http://localhost:4200`, then restart the API. Multiple
+  origins are comma-separated.
+- **Initial admin cannot be seeded:** set a valid `INITIAL_ADMIN_EMAIL` and an
+  `INITIAL_ADMIN_PASSWORD` of at least 16 characters before running
+  `npm run db:setup`. The seed does not reset or replace an existing admin.
+- **Swagger UI does not load:** confirm the API is running, then open
+  `http://localhost:<PORT>/api/v1/docs` using the configured API port.
 
 ↑ [Back to top](#table-of-contents)
 
@@ -361,6 +420,12 @@ npm test -- --runInBand --moduleNameMapper='{"^(\\.{1,2}/.*)\\.js$":"$1"}' src/m
 
 ↑ [Back to top](#table-of-contents)
 
+### API documentation
+
+![Swagger API documentation](./screenshots/23-swagger-documentation-screen.png)
+
+↑ [Back to top](#table-of-contents)
+
 ## Roadmap
 
 No project roadmap is currently documented. This section is a placeholder for
@@ -372,6 +437,7 @@ future plans.
 
 - [NestJS documentation](https://docs.nestjs.com/)
 - [Angular documentation](https://angular.dev/)
+- [NestJS OpenAPI and Swagger documentation](https://docs.nestjs.com/openapi/introduction)
 - [Prisma ORM documentation](https://www.prisma.io/docs/orm)
 - [PostgreSQL documentation](https://www.postgresql.org/docs/)
 - [API setup and initial administrator notes](./api/README.md)
