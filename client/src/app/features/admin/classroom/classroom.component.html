@@ -1,0 +1,175 @@
+<main class="classrooms-page" aria-labelledby="page-title">
+  <header class="page-header">
+    <div>
+      <a class="back-link" routerLink="/admin/dashboard">← Admin overview</a>
+      <span class="eyebrow">System administration</span>
+      <h1 id="page-title">Classrooms</h1>
+      <p>Create classrooms and update their names as your school changes.</p>
+    </div>
+  </header>
+
+  <div class="content-grid">
+    <section class="form-card" aria-labelledby="form-title">
+      <header class="section-header">
+        <div>
+          <p class="section-kicker">Classroom setup</p>
+          <h2 id="form-title">
+            {{ isEditing() ? 'Edit classroom' : 'Create a classroom' }}
+          </h2>
+        </div>
+      </header>
+
+      @if (successMessage()) {
+        <p class="success-message" role="status" aria-live="polite">
+          {{ successMessage() }}
+        </p>
+      }
+
+      @if (!successMessage() && classroomForm().errors().length > 0) {
+        <div class="form-errors" role="alert">
+          @for (error of classroomForm().errors(); track $index) {
+            <p>{{ error.message }}</p>
+          }
+        </div>
+      }
+
+      <form
+        class="classroom-form"
+        [formRoot]="classroomForm"
+        (input)="clearSuccessMessage()"
+        (change)="clearSuccessMessage()"
+      >
+        <div class="field">
+          <label for="classroom-name">Classroom name</label>
+          <input
+            id="classroom-name"
+            type="text"
+            autocomplete="off"
+            placeholder="e.g. Grade 10 A"
+            [formField]="classroomForm.name"
+            [attr.aria-invalid]="
+              !successMessage() && classroomForm.name().touched() && classroomForm.name().invalid()
+                ? 'true'
+                : null
+            "
+            [attr.aria-describedby]="
+              !successMessage() && classroomForm.name().touched() && classroomForm.name().invalid()
+                ? 'classroom-name-errors'
+                : 'classroom-name-hint'
+            "
+          />
+          <p id="classroom-name-hint" class="field-hint">Use up to 100 characters.</p>
+          @if (
+            !successMessage() && classroomForm.name().touched() && classroomForm.name().invalid()
+          ) {
+            <ul id="classroom-name-errors" class="field-errors">
+              @for (error of classroomForm.name().errors(); track error.kind) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button
+            class="submit-button"
+            type="submit"
+            [disabled]="isSubmitting()"
+            [attr.aria-busy]="classroomForm().submitting()"
+          >
+            @if (classroomForm().submitting()) {
+              Saving…
+            } @else if (isEditing()) {
+              Save changes
+            } @else {
+              Create classroom
+            }
+          </button>
+          @if (isEditing()) {
+            <button
+              class="cancel-button"
+              type="button"
+              [disabled]="isSubmitting()"
+              (click)="resetForm()"
+            >
+              Cancel
+            </button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="list-card" aria-labelledby="classrooms-title">
+      <header class="section-header list-header">
+        <div>
+          <p class="section-kicker">School structure</p>
+          <h2 id="classrooms-title">Existing classrooms</h2>
+          @if (!isLoading() && !loadError()) {
+            <p class="list-count">
+              {{ classroomCount() }}
+              {{ classroomCount() === 1 ? 'classroom' : 'classrooms' }}
+            </p>
+          }
+        </div>
+        <button
+          class="refresh-button"
+          type="button"
+          [disabled]="isLoading() || isSubmitting()"
+          [attr.aria-busy]="isLoading()"
+          (click)="loadClassrooms()"
+        >
+          @if (isLoading()) {
+            Loading…
+          } @else {
+            Refresh
+          }
+        </button>
+      </header>
+
+      @if (isLoading()) {
+        <div class="state-panel" role="status" aria-live="polite">
+          <span class="loader" aria-hidden="true"></span>
+          <p>Loading classrooms…</p>
+        </div>
+      } @else if (loadError() && classrooms().length === 0) {
+        <div class="state-panel error-panel" role="alert">
+          <h3>Classrooms are unavailable</h3>
+          <p>{{ loadError() }}</p>
+          <button class="refresh-button" type="button" (click)="loadClassrooms()">Try again</button>
+        </div>
+      } @else if (classrooms().length === 0) {
+        <div class="state-panel">
+          <h3>No classrooms yet</h3>
+          <p>Create the first classroom using the form.</p>
+        </div>
+      } @else {
+        @if (loadError()) {
+          <p class="stale-data-note" role="status">
+            {{ loadError() }} Showing the last loaded classroom list.
+          </p>
+        }
+        <ul class="classroom-list" aria-label="Existing classrooms">
+          @for (classroom of classrooms(); track classroom.id) {
+            <li class="classroom-item">
+              <div class="classroom-details">
+                <h3>{{ classroom.name }}</h3>
+                <span>
+                  {{ classroom.teacherId ? 'Teacher assigned' : 'No teacher assigned' }}
+                </span>
+              </div>
+              <button
+                class="edit-button"
+                type="button"
+                [disabled]="isSubmitting()"
+                [attr.aria-label]="'Edit ' + classroom.name"
+                (click)="editClassroom(classroom)"
+              >
+                Edit
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</main>

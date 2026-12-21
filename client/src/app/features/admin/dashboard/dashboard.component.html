@@ -1,0 +1,88 @@
+<main class="admin-dashboard" aria-labelledby="dashboard-title">
+  <header class="welcome-panel">
+    <div>
+      <span class="eyebrow">System administration</span>
+      <h1 id="dashboard-title">School overview</h1>
+      <p>Monitor accounts and classroom setup across your school from one place.</p>
+    </div>
+    <div class="header-actions">
+      <a class="classroom-link" routerLink="/admin/custom-register">Create account</a>
+      <a class="classroom-link" routerLink="/admin/classroom">Manage classrooms</a>
+      <a class="management-link" routerLink="/admin/management"> Manage assignments </a>
+      <button
+        class="refresh-button"
+        type="button"
+        [disabled]="isLoading()"
+        [attr.aria-busy]="isLoading()"
+        (click)="refreshOverview()"
+      >
+        @if (isLoading()) {
+          Updating…
+        } @else {
+          Refresh overview
+        }
+      </button>
+    </div>
+  </header>
+
+  @if (usersError() || classroomsError()) {
+    <section class="load-error" role="alert">
+      <h2>Some overview data is unavailable</h2>
+      @if (usersError()) {
+        <p>{{ usersError() }}</p>
+      }
+      @if (classroomsError()) {
+        <p>{{ classroomsError() }}</p>
+      }
+      <button class="retry-button" type="button" (click)="refreshOverview()">Try again</button>
+    </section>
+  }
+
+  <section class="stats-section" aria-labelledby="stats-title" [attr.aria-busy]="isLoading()">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker">Platform totals</p>
+        <h2 id="stats-title">Your school at a glance</h2>
+      </div>
+      @if (isLoading()) {
+        <span class="updating-label" role="status">Updating data…</span>
+      }
+    </div>
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-icon users-icon" aria-hidden="true">◎</span>
+        <div>
+          <p>Registered accounts</p>
+          <strong>{{ totalUsers() ?? '—' }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon teachers-icon" aria-hidden="true">◇</span>
+        <div>
+          <p>Teachers</p>
+          <strong>{{ teacherCount() ?? '—' }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon students-icon" aria-hidden="true">◉</span>
+        <div>
+          <p>Students</p>
+          <strong>{{ studentCount() ?? '—' }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon classrooms-icon" aria-hidden="true">▦</span>
+        <div>
+          <p>Classrooms</p>
+          <strong>{{ classroomCount() ?? '—' }}</strong>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <p class="overview-note">Counts are loaded from the current user and classroom records.</p>
+</main>

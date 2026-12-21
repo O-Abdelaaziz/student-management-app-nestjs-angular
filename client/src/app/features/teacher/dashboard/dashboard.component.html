@@ -1,0 +1,79 @@
+<main class="dashboard-page" aria-labelledby="dashboard-title">
+  <header class="welcome-panel">
+    <div class="welcome-copy">
+      <span class="eyebrow">Teacher dashboard</span>
+      <h1 id="dashboard-title">Your classroom at a glance</h1>
+      <p>Review the students assigned to your classroom and their contact information.</p>
+    </div>
+    <div class="welcome-actions">
+      <a class="roster-link" routerLink="/teacher/my-students">View student roster</a>
+      <a class="create-report-link" routerLink="/teacher/create-report"> Create report card </a>
+    </div>
+  </header>
+
+  <section id="students" class="roster-section" aria-labelledby="students-title">
+    <header class="section-header">
+      <div>
+        <p class="section-kicker">Your classroom</p>
+        <h2 id="students-title">My students</h2>
+        <p class="section-description">
+          This list reflects students currently assigned to your classroom.
+        </p>
+      </div>
+      <div class="section-actions">
+        @if (!isLoading() && !errorMessage()) {
+          <span class="student-count">
+            {{ students().length }}
+            {{ students().length === 1 ? 'student' : 'students' }}
+          </span>
+        }
+        <button
+          class="refresh-button"
+          type="button"
+          [disabled]="isLoading()"
+          [attr.aria-busy]="isLoading()"
+          (click)="loadStudents()"
+        >
+          @if (isLoading()) {
+            Refreshing…
+          } @else {
+            Refresh
+          }
+        </button>
+      </div>
+    </header>
+
+    @if (isLoading()) {
+      <div class="message-panel" role="status" aria-live="polite">
+        <span class="loader" aria-hidden="true"></span>
+        <p>Loading your student roster…</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="message-panel error-panel" role="alert">
+        <h3>Students could not be loaded</h3>
+        <p>{{ errorMessage() }}</p>
+        <button class="retry-button" type="button" (click)="loadStudents()">Try again</button>
+      </div>
+    } @else if (students().length === 0) {
+      <div class="message-panel">
+        <span class="empty-icon" aria-hidden="true">◎</span>
+        <h3>No students assigned yet</h3>
+        <p>Students will appear here when they are added to your classroom.</p>
+      </div>
+    } @else {
+      <ul class="student-grid" aria-label="Assigned students">
+        @for (student of students(); track student.id) {
+          <li class="student-card">
+            <span class="avatar" aria-hidden="true">{{ initials(student) }}</span>
+            <div class="student-details">
+              <h3>{{ displayName(student) }}</h3>
+              <a class="student-email" [href]="'mailto:' + student.email">
+                {{ student.email }}
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

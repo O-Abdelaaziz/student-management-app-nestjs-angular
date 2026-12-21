@@ -1,0 +1,214 @@
+:host {
+  display: block;
+}
+
+.classmates-page {
+  width: min(100% - 2rem, 70rem);
+  min-height: 60vh;
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.page-header {
+  max-width: 42rem;
+  margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-solid);
+  color: var(--color-primary, #047857);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 1rem 0 0.65rem;
+  color: var(--color-text-main);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.page-header p,
+.message-panel p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.classmates-section {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+
+.result-count {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.classmates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+
+.classmate-card {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.classmate-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary, #059669);
+  box-shadow: var(--shadow-md);
+}
+
+.avatar {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.student-details {
+  min-width: 0;
+}
+
+.student-details h2 {
+  overflow-wrap: anywhere;
+  margin: 0 0 0.3rem;
+  color: var(--color-text-main);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.email {
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.email:hover {
+  color: var(--color-primary, #047857);
+}
+
+.bio {
+  margin: 0.8rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.message-panel {
+  display: flex;
+  min-height: 13rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  text-align: center;
+}
+
+.message-panel h2 {
+  margin: 0;
+  color: var(--color-text-main);
+  font-size: 1.2rem;
+}
+
+.message-panel p {
+  max-width: 32rem;
+}
+
+.empty-icon {
+  color: var(--color-primary, #047857);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.error-panel {
+  border-color: #fecaca;
+}
+
+.retry-button {
+  margin-top: 0.5rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary, #047857);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.retry-button:hover {
+  filter: brightness(0.94);
+}
+
+.retry-button:focus-visible,
+.email:focus-visible {
+  outline: 3px solid #34d399;
+  outline-offset: 3px;
+}
+
+.loader {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary, #047857);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

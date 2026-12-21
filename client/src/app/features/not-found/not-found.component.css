@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.not-found {
+  display: grid;
+  min-height: min(68vh, 680px);
+  place-items: center;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.not-found-content {
+  max-width: 560px;
+}
+
+.error-code {
+  color: #047857;
+  font-size: clamp(5rem, 18vw, 9rem);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 1;
+}
+
+h1 {
+  margin-top: 1rem;
+  color: #0f172a;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.message {
+  margin: 1rem auto 1.75rem;
+  color: #475569;
+  line-height: 1.7;
+}
+
+.home-link {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.2rem;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  background-color: #047857;
+  border-radius: 9px;
+  transition: background-color 160ms ease;
+}
+
+.home-link:hover {
+  background-color: #065f46;
+}
+
+.home-link:focus-visible {
+  outline: 3px solid #10b981;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-link {
+    transition: none;
+  }
+}

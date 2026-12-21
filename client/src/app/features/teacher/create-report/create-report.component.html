@@ -1,0 +1,242 @@
+<main class="create-report-page" aria-labelledby="create-report-title">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Academic records</span>
+      <h1 id="create-report-title">Create a report card</h1>
+      <p>Choose a student and enter the grades for the selected academic term.</p>
+    </div>
+    <a class="back-link" routerLink="/teacher/dashboard">Back to dashboard</a>
+  </header>
+
+  @if (isLoadingStudents()) {
+    <section class="state-panel" role="status" aria-live="polite">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Loading your classroom roster…</p>
+    </section>
+  } @else if (studentLoadError()) {
+    <section class="state-panel error-panel" role="alert">
+      <h2>Student roster unavailable</h2>
+      <p>{{ studentLoadError() }}</p>
+      <button class="secondary-button" type="button" (click)="loadStudents()">Try again</button>
+    </section>
+  } @else if (students().length === 0) {
+    <section class="state-panel">
+      <span class="empty-icon" aria-hidden="true">◎</span>
+      <h2>No students assigned</h2>
+      <p>You need students assigned to your classroom before creating reports.</p>
+    </section>
+  } @else {
+    <section class="form-card" aria-label="Report card details">
+      @if (successMessage()) {
+        <p class="success-message" role="status" aria-live="polite">
+          {{ successMessage() }}
+        </p>
+      }
+
+      @if (reportForm().errors().length > 0) {
+        <div class="form-errors" role="alert">
+          @for (error of reportForm().errors(); track $index) {
+            <p>{{ error.message }}</p>
+          }
+        </div>
+      }
+
+      <form
+        class="report-form"
+        [formRoot]="reportForm"
+        (input)="clearSuccessMessage()"
+        (change)="clearSuccessMessage()"
+      >
+        <div class="form-grid">
+          <div class="field">
+            <label for="student">Student</label>
+            <select
+              id="student"
+              [formField]="reportForm.studentId"
+              [attr.aria-invalid]="
+                reportForm.studentId().touched() && reportForm.studentId().invalid() ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                reportForm.studentId().touched() && reportForm.studentId().invalid()
+                  ? 'student-errors'
+                  : null
+              "
+            >
+              <option value="">Select a student</option>
+              @for (student of students(); track student.id) {
+                <option [value]="student.id">
+                  {{ studentName(student) }} — {{ student.email }}
+                </option>
+              }
+            </select>
+            @if (reportForm.studentId().touched() && reportForm.studentId().invalid()) {
+              <ul id="student-errors" class="field-errors">
+                @for (error of reportForm.studentId().errors(); track error.kind) {
+                  <li>{{ error.message }}</li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="field">
+            <label for="term">Academic term</label>
+            <select id="term" [formField]="reportForm.term">
+              @for (term of terms; track term.value) {
+                <option [value]="term.value">{{ term.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="academic-year">Academic year</label>
+            <input
+              id="academic-year"
+              type="text"
+              autocomplete="off"
+              placeholder="e.g. 2026"
+              [formField]="reportForm.academicYear"
+              [attr.aria-invalid]="
+                reportForm.academicYear().touched() && reportForm.academicYear().invalid()
+                  ? 'true'
+                  : null
+              "
+              [attr.aria-describedby]="
+                reportForm.academicYear().touched() && reportForm.academicYear().invalid()
+                  ? 'academic-year-errors'
+                  : null
+              "
+            />
+            @if (reportForm.academicYear().touched() && reportForm.academicYear().invalid()) {
+              <ul id="academic-year-errors" class="field-errors">
+                @for (error of reportForm.academicYear().errors(); track error.kind) {
+                  <li>{{ error.message }}</li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+
+        <section class="grades-section" aria-labelledby="grades-title">
+          <div class="section-header">
+            <div>
+              <h2 id="grades-title">Subject grades</h2>
+              <p>Add one grade for each subject.</p>
+            </div>
+            <button
+              class="secondary-button"
+              type="button"
+              [disabled]="reportForm().submitting()"
+              (click)="addGradeRow()"
+            >
+              Add subject
+            </button>
+          </div>
+
+          <div class="grade-list">
+            @for (entry of reportForm.gradeEntries; track $index; let index = $index) {
+              <div class="grade-row">
+                <div class="field">
+                  <label [for]="'subject-' + index">Subject</label>
+                  <input
+                    [id]="'subject-' + index"
+                    type="text"
+                    placeholder="e.g. Mathematics"
+                    [formField]="reportForm.gradeEntries[index].subject"
+                    [attr.aria-invalid]="
+                      reportForm.gradeEntries[index].subject().touched() &&
+                      reportForm.gradeEntries[index].subject().invalid()
+                        ? 'true'
+                        : null
+                    "
+                    [attr.aria-describedby]="
+                      reportForm.gradeEntries[index].subject().touched() &&
+                      reportForm.gradeEntries[index].subject().invalid()
+                        ? 'subject-errors-' + index
+                        : null
+                    "
+                  />
+                  @if (
+                    reportForm.gradeEntries[index].subject().touched() &&
+                    reportForm.gradeEntries[index].subject().invalid()
+                  ) {
+                    <ul [id]="'subject-errors-' + index" class="field-errors">
+                      @for (
+                        error of reportForm.gradeEntries[index].subject().errors();
+                        track error.kind
+                      ) {
+                        <li>{{ error.message }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+
+                <div class="field">
+                  <label [for]="'grade-' + index">Grade</label>
+                  <select
+                    [id]="'grade-' + index"
+                    [formField]="reportForm.gradeEntries[index].grade"
+                    [attr.aria-invalid]="
+                      reportForm.gradeEntries[index].grade().touched() &&
+                      reportForm.gradeEntries[index].grade().invalid()
+                        ? 'true'
+                        : null
+                    "
+                    [attr.aria-describedby]="
+                      reportForm.gradeEntries[index].grade().touched() &&
+                      reportForm.gradeEntries[index].grade().invalid()
+                        ? 'grade-errors-' + index
+                        : null
+                    "
+                  >
+                    <option value="">Select grade</option>
+                    @for (grade of gradeOptions; track grade) {
+                      <option [value]="grade">{{ grade }}</option>
+                    }
+                  </select>
+                  @if (
+                    reportForm.gradeEntries[index].grade().touched() &&
+                    reportForm.gradeEntries[index].grade().invalid()
+                  ) {
+                    <ul [id]="'grade-errors-' + index" class="field-errors">
+                      @for (
+                        error of reportForm.gradeEntries[index].grade().errors();
+                        track error.kind
+                      ) {
+                        <li>{{ error.message }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+
+                @if (reportForm.gradeEntries.length > 1) {
+                  <button
+                    class="remove-button"
+                    type="button"
+                    [attr.aria-label]="'Remove subject row ' + (index + 1)"
+                    [disabled]="reportForm().submitting()"
+                    (click)="removeGradeRow(index)"
+                  >
+                    Remove
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </section>
+
+        <button
+          class="submit-button"
+          type="submit"
+          [disabled]="reportForm().submitting()"
+          [attr.aria-busy]="reportForm().submitting()"
+        >
+          @if (reportForm().submitting()) {
+            Publishing report…
+          } @else {
+            Publish report card
+          }
+        </button>
+      </form>
+    </section>
+  }
+</main>

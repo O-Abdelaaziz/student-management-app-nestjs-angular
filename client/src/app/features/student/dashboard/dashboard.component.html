@@ -1,0 +1,118 @@
+<section class="dashboard-page" aria-labelledby="dashboard-title">
+  <header class="welcome-panel">
+    <div>
+      <p class="eyebrow">Student portal</p>
+      <h1 id="dashboard-title">Your learning dashboard</h1>
+      <p class="welcome-copy">
+        Review your classmates and keep track of the academic results shared with you.
+      </p>
+    </div>
+    <button
+      class="refresh-button"
+      type="button"
+      [disabled]="isLoading()"
+      [attr.aria-busy]="isLoading()"
+      (click)="refreshDashboard()"
+    >
+      @if (isLoading()) {
+        Refreshing…
+      } @else {
+        Refresh
+      }
+    </button>
+  </header>
+
+  @if (isLoading()) {
+    <p class="loading-state" role="status" aria-live="polite">Loading your dashboard…</p>
+  } @else {
+    <div class="summary-grid" aria-label="Dashboard summary">
+      <article class="summary-card">
+        <span class="summary-label">Classmates</span>
+        <strong class="summary-value">{{ classmates().length }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Results posted</span>
+        <strong class="summary-value">{{ academicResults().length }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Subject grades</span>
+        <strong class="summary-value">{{ subjectCount() }}</strong>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="dashboard-panel" aria-labelledby="classmates-title">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">Your classroom</p>
+            <h2 id="classmates-title">Classmates</h2>
+          </div>
+          <span class="count-badge">{{ classmates().length }}</span>
+        </header>
+
+        @if (classmatesError(); as error) {
+          <div class="panel-error" role="alert">
+            <p>{{ error }}</p>
+            <button type="button" (click)="refreshDashboard()">Try again</button>
+          </div>
+        } @else if (classmates().length > 0) {
+          <ul class="classmate-list">
+            @for (classmate of classmates(); track classmate.id) {
+              <li class="classmate">
+                <span class="avatar" aria-hidden="true">
+                  {{ initials(classmate) }}
+                </span>
+                <span class="classmate-name">{{ displayName(classmate) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-state">No classmates are available for your account yet.</p>
+        }
+      </section>
+
+      <section class="dashboard-panel results-panel" aria-labelledby="results-title">
+        <header class="panel-header">
+          <div>
+            <p class="panel-kicker">Academic progress</p>
+            <h2 id="results-title">My results</h2>
+          </div>
+          <span class="count-badge">{{ academicResults().length }}</span>
+        </header>
+
+        @if (resultsError(); as error) {
+          <div class="panel-error" role="alert">
+            <p>{{ error }}</p>
+            <button type="button" (click)="refreshDashboard()">Try again</button>
+          </div>
+        } @else if (academicResults().length > 0) {
+          <div class="results-list">
+            @for (result of academicResults(); track result.id) {
+              <article class="result-card">
+                <header class="result-header">
+                  <h3>{{ result.term }}</h3>
+                  <span>{{ result.academicYear }}</span>
+                </header>
+                @if (result.grades.length > 0) {
+                  <dl class="grade-list">
+                    @for (grade of result.grades; track grade.subject) {
+                      <div class="grade-row">
+                        <dt>{{ grade.subject }}</dt>
+                        <dd>{{ grade.grade }}</dd>
+                      </div>
+                    }
+                  </dl>
+                } @else {
+                  <p class="empty-state">No subject grades have been posted.</p>
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-state">Your academic results will appear here when they are posted.</p>
+        }
+        <a class="report-link" routerLink="/student/report"> View all report cards </a>
+      </section>
+    </div>
+  }
+</section>

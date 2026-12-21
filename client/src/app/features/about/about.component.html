@@ -1,0 +1,80 @@
+<div class="about-page">
+  <section class="about-hero" aria-labelledby="about-title">
+    <div class="hero-content">
+      <p class="eyebrow">About Academia School</p>
+      <h1 id="about-title">A clearer way to manage everyday school life</h1>
+      <p class="hero-description">
+        Academia brings classroom coordination and academic information into
+        one practical workspace for administrators, teachers, and students.
+      </p>
+    </div>
+  </section>
+
+  <section class="intro-section content-width" aria-labelledby="purpose-title">
+    <div class="section-heading">
+      <p class="section-kicker">Our purpose</p>
+      <h2 id="purpose-title">Less time searching. More time supporting learning.</h2>
+    </div>
+    <p class="intro-copy">
+      School work involves many connected details: classes, people, and
+      academic results. Academia is designed to keep these everyday tasks
+      organized and make the information relevant to each role easier to find.
+    </p>
+  </section>
+
+  <section
+    class="capabilities-section content-width"
+    aria-labelledby="capabilities-title"
+  >
+    <header class="section-heading centered">
+      <p class="section-kicker">The platform</p>
+      <h2 id="capabilities-title">One workspace for essential school tasks</h2>
+      <p class="section-description">
+        Core tools support classroom organization, academic progress, and
+        role-specific access.
+      </p>
+    </header>
+
+    <div class="capability-grid">
+      @for (capability of capabilities; track capability.title) {
+        <article class="capability-card">
+          <span class="card-icon" aria-hidden="true">{{ capability.icon }}</span>
+          <h3>{{ capability.title }}</h3>
+          <p>{{ capability.description }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="workflow-section" aria-labelledby="workflow-title">
+    <div class="content-width">
+      <header class="section-heading centered">
+        <p class="section-kicker">How it works</p>
+        <h2 id="workflow-title">A simple flow from setup to student progress</h2>
+      </header>
+
+      <ol class="workflow-list">
+        @for (step of workflow; track step.number) {
+          <li class="workflow-card">
+            <span class="step-number" aria-hidden="true">{{ step.number }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="closing-section content-width" aria-labelledby="closing-title">
+    <div class="closing-card">
+      <div>
+        <p class="section-kicker">Get started</p>
+        <h2 id="closing-title">Your school workspace is ready when you are.</h2>
+        <p>
+          Sign in to open the tools available for your account.
+        </p>
+      </div>
+      <a routerLink="/login" class="sign-in-link">Sign in</a>
+    </div>
+  </section>
+</div>

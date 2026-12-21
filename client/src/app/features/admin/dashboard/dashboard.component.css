@@ -1,0 +1,243 @@
+.admin-dashboard {
+  width: min(100% - 2rem, 70rem);
+  min-height: 60vh;
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.welcome-panel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border-radius: 1.25rem;
+  background: linear-gradient(130deg, #422006, #92400e 65%, #b45309);
+  color: #fff;
+}
+
+.eyebrow,
+.section-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  color: #fde68a;
+}
+
+.welcome-panel h1 {
+  margin: 0.75rem 0 0.65rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.welcome-panel p:not(.eyebrow) {
+  max-width: 40rem;
+  margin: 0;
+  color: #fef3c7;
+  line-height: 1.6;
+}
+
+.header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.management-link,
+.classroom-link,
+.refresh-button,
+.retry-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.management-link {
+  border: 1px solid rgb(255 255 255 / 55%);
+  color: #fff;
+}
+
+.classroom-link {
+  background: #fff;
+  color: #78350f;
+}
+
+.refresh-button,
+.retry-button {
+  border: 0;
+  background: #fff;
+  color: #78350f;
+  cursor: pointer;
+  font: inherit;
+}
+
+.refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.refresh-button:focus-visible,
+.management-link:focus-visible,
+.classroom-link:focus-visible,
+.retry-button:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 3px;
+}
+
+.load-error {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.85rem;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.load-error h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.load-error p {
+  margin: 0.35rem 0;
+}
+
+.retry-button {
+  margin-top: 0.75rem;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.stats-section {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(15 23 42 / 5%);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-kicker {
+  margin-bottom: 0.3rem;
+  color: #b45309;
+  font-size: 0.7rem;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 800;
+}
+
+.updating-label {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: #fffbeb;
+}
+
+.stat-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.8rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.users-icon {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.teachers-icon {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.students-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.classrooms-icon {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.stat-card p {
+  margin: 0 0 0.25rem;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stat-card strong {
+  color: #0f172a;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.overview-note {
+  margin: 1rem 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .welcome-panel,
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .refresh-button,
+  .retry-button {
+    width: 100%;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+}
